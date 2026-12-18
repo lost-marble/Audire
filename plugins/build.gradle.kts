@@ -13,19 +13,19 @@ dependencies {
 gradlePlugin {
   plugins {
     create("library") {
-      id = "io.github.falseavarice.listenn.library"
+      id = "io.github.falseavarice.audire.library"
       implementationClass = "LibraryPlugin"
     }
     create("app") {
-      id = "io.github.falseavarice.listenn.app"
+      id = "io.github.falseavarice.audire.app"
       implementationClass = "AppPlugin"
     }
     create("compose") {
-      id = "io.github.falseavarice.listenn.compose"
+      id = "io.github.falseavarice.audire.compose"
       implementationClass = "ComposePlugin"
     }
     create("ktlint") {
-      id = "io.github.falseavarice.listenn.ktlint"
+      id = "io.github.falseavarice.audire.ktlint"
       implementationClass = "KtlintPlugin"
     }
   }

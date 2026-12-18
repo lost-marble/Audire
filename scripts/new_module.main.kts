@@ -31,7 +31,7 @@ class NewFeatureModule : CliktCommand() {
 
     val packageName = components.joinToString(separator = ".")
     listOf("main", "test").forEach { sourceSet ->
-      val srcFolder = File(moduleRoot, "src/$sourceSet/kotlin/io/github/falseavarice/listenn/${packageName.replace(".", "/")}")
+      val srcFolder = File(moduleRoot, "src/$sourceSet/kotlin/io/github/falseavarice/audire/${packageName.replace(".", "/")}")
       srcFolder.mkdirs()
     }
 
@@ -50,7 +50,7 @@ class NewFeatureModule : CliktCommand() {
 
   private fun gradleContent(): String {
     val plugins = buildList {
-      add("io.github.falseavarice.listenn.library")
+      add("io.github.falseavarice.audire.library")
     }
 
     return buildString {

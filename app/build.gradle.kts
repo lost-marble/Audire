@@ -5,8 +5,8 @@ import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.util.Properties
 
 plugins {
-  id("io.github.falseavarice.listenn.app")
-  id("io.github.falseavarice.listenn.compose")
+  id("io.github.falseavarice.audire.app")
+  id("io.github.falseavarice.audire.compose")
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.metro)
   alias(libs.plugins.crashlytics) apply false
@@ -21,7 +21,7 @@ if (playGoogleServicesJson.asFile.canRead()) {
 
 android {
 
-  namespace = "io.github.falseavarice.listenn.app"
+  namespace = "io.github.falseavarice.audire.app"
 
   dependenciesInfo {
     // disable the dependencies info in apks to allow reproducible builds
@@ -35,11 +35,11 @@ android {
   }
 
   defaultConfig {
-    applicationId = "io.github.falseavarice.listenn"
-    versionName = providers.gradleProperty("listenn.versionName").orNull ?: "1.0.9"
-    versionCode = providers.gradleProperty("listenn.versionCode").orNull?.toInt() ?: 10009
+    applicationId = "io.github.falseavarice.audire"
+    versionName = providers.gradleProperty("audire.versionName").orNull ?: "1.0.9"
+    versionCode = providers.gradleProperty("audire.versionCode").orNull?.toInt() ?: 10009
 
-    testInstrumentationRunner = "io.github.falseavarice.listenn.app.ListennJUnitRunner"
+    testInstrumentationRunner = "io.github.falseavarice.audire.app.AudireJUnitRunner"
   }
 
   val distributionFlavor = "distribution"
@@ -64,14 +64,14 @@ android {
 
   val signingPropertiesFile = layout.projectDirectory.file("../signing/signing.properties").asFile
   val signingKeystoreFile = layout.projectDirectory.file("../signing/signing.keystore").asFile
-  val listennSigningPassword = providers.environmentVariable("LISTENN_SIGNING_PASSWORD").orNull
-  val appSigningConfig = if (listennSigningPassword != null) {
-    signingConfigs.create("listenn") {
-      storeFile = layout.projectDirectory.file("../signing/listenn.p12").asFile
+  val audireSigningPassword = providers.environmentVariable("AUDIRE_SIGNING_PASSWORD").orNull
+  val appSigningConfig = if (audireSigningPassword != null) {
+    signingConfigs.create("audire") {
+      storeFile = layout.projectDirectory.file("../signing/audire.p12").asFile
       storeType = "PKCS12"
-      storePassword = listennSigningPassword
-      keyAlias = "listenn"
-      keyPassword = listennSigningPassword
+      storePassword = audireSigningPassword
+      keyAlias = "audire"
+      keyPassword = audireSigningPassword
     }
   } else if (signingPropertiesFile.isFile) {
     val signingProperties = Properties().apply {
@@ -94,7 +94,7 @@ android {
     }
     getByName("debug") {
       isMinifyEnabled = false
-      if (providers.gradleProperty("listenn.preview").orNull == "true") {
+      if (providers.gradleProperty("audire.preview").orNull == "true") {
         applicationIdSuffix = ".preview"
       }
     }
@@ -117,7 +117,7 @@ android {
     animationsDisabled = true
     execution = "ANDROIDX_TEST_ORCHESTRATOR"
     managedDevices {
-      allDevices.create("voiceDevice", ManagedVirtualDevice::class.java) {
+      allDevices.create("audireDevice", ManagedVirtualDevice::class.java) {
         device = "Pixel 9"
         apiLevel = 33
       }
@@ -128,7 +128,7 @@ android {
     checkDependencies = true
     ignoreTestSources = true
     checkReleaseBuilds = false
-    warningsAsErrors = providers.gradleProperty("listenn.warningsAsErrors").get().toBooleanStrict()
+    warningsAsErrors = providers.gradleProperty("audire.warningsAsErrors").get().toBooleanStrict()
   }
 
   packaging {

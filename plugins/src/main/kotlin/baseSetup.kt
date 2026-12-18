@@ -40,7 +40,7 @@ fun Project.baseSetup() {
           "kotlinx.coroutines.FlowPreview",
         ),
       )
-      allWarningsAsErrors.set(providers.gradleProperty("listenn.warningsAsErrors").map(String::toBooleanStrict))
+      allWarningsAsErrors.set(providers.gradleProperty("audire.warningsAsErrors").map(String::toBooleanStrict))
     }
   }
   tasks.withType(Test::class.java).configureEach {
@@ -54,7 +54,7 @@ fun Project.baseSetup() {
   }
   configureRobolectricSdk(this)
   extensions.configure<CommonExtension> {
-    namespace = "io.github.falseavarice.listenn." + path.removePrefix(":").replace(':', '.')
+    namespace = "io.github.falseavarice.audire." + path.removePrefix(":").replace(':', '.')
     compileOptions.apply {
       sourceCompatibility = JavaVersion.toVersion(jvmBytecodeVersion)
       targetCompatibility = JavaVersion.toVersion(jvmBytecodeVersion)

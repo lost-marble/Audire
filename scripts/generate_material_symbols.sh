@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-readonly PACKAGE="io.github.falseavarice.listenn.core.ui.icons"
-readonly OUT_DIR="core/ui/src/main/kotlin/io/github/falseavarice/listenn/core/ui/icons"
+readonly PACKAGE="io.github.falseavarice.audire.core.ui.icons"
+readonly OUT_DIR="core/ui/src/main/kotlin/io/github/falseavarice/audire/core/ui/icons"
 readonly BASE_URL="https://fonts.gstatic.com/render/v1/Material+Symbols+Outlined/24dp"
 readonly VARIANT="opsz,wght,FILL,GRAD,ROND@24,400,0,0,50"
 readonly GENERATED_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
 mkdir -p "${OUT_DIR}"
-output=$(mktemp "${OUT_DIR}/.ListennIcons.XXXXXX")
+output=$(mktemp "${OUT_DIR}/.AudireIcons.XXXXXX")
 trap 'rm -f "$output"' EXIT
 
 cat > "$output" <<EOF
@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-public object ListennIcons {
+public object AudireIcons {
 EOF
 
 generate_icon() {
@@ -114,4 +114,4 @@ generate_icon view_list ViewList
 generate_icon volume_up VolumeUp
 
 printf '}\n' >> "$output"
-mv "$output" "${OUT_DIR}/ListennIcons.kt"
+mv "$output" "${OUT_DIR}/AudireIcons.kt"

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Listenn is built on a **modular, layered architecture**. The design separates infrastructure, shared domain logic, and user-facing features.
+Audire is built on a **modular, layered architecture**. The design separates infrastructure, shared domain logic, and user-facing features.
 This modularization improves build times, testability, and maintainability, while keeping feature ownership clear.
 
 At a high level:

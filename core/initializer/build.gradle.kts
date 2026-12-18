@@ -1,3 +1,3 @@
 ﻿plugins {
-  id("io.github.falseavarice.listenn.library")
+  id("io.github.falseavarice.audire.library")
 }

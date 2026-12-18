@@ -1,6 +1,6 @@
 ﻿plugins {
   alias(libs.plugins.compose.compiler) apply false
-  id("io.github.falseavarice.listenn.ktlint")
+  id("io.github.falseavarice.audire.ktlint")
 }
 
 tasks.wrapper {

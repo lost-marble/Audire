@@ -19,7 +19,7 @@
       tools:ignore="ExportedReceiver">
 
       <intent-filter>
-        <action android:name="io.github.falseavarice.listenn.WidgetAction" />
+        <action android:name="io.github.falseavarice.audire.WidgetAction" />
       </intent-filter>
 
     </receiver>

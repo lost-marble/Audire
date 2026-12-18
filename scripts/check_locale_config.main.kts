@@ -27,4 +27,4 @@ fun configuredLocales(): Set<String> {
 // The default English resources are the only supported UI language for this release.
 val configured = configuredLocales()
 check(configured == setOf("en-US")) { "Expected only en-US in $localeConfigFile. Found $configured" }
-println("Listenn locale config matches the English-only release.")
+println("Audire locale config matches the English-only release.")

@@ -1,7 +1,7 @@
 #!/bin/bash -eu
 
 # Run only against the disposable preview installation.
-PACKAGE=io.github.falseavarice.listenn.preview
+PACKAGE=io.github.falseavarice.audire.preview
 
 # Initialize and create a backup
 adb shell bmgr enable true

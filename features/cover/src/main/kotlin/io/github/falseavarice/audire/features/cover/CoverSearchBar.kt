@@ -1,0 +1,60 @@
+﻿package io.github.falseavarice.audire.features.cover
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.falseavarice.audire.core.strings.R
+import io.github.falseavarice.audire.core.ui.GlassSearchBar
+import io.github.falseavarice.audire.core.ui.icons.AudireIcons
+
+@Suppress("DEPRECATION")
+@Composable
+internal fun CoverSearchBar(
+  onCloseClick: () -> Unit,
+  onQueryChange: (String) -> Unit,
+  viewState: SelectCoverFromInternetViewModel.ViewState,
+) {
+  GlassSearchBar(
+    inputField = {
+      SearchBarDefaults.InputField(
+        query = viewState.query,
+        onQueryChange = onQueryChange,
+        onSearch = {},
+        expanded = false,
+        onExpandedChange = {},
+        enabled = true,
+        placeholder = null,
+        leadingIcon = {
+          IconButton(onClick = onCloseClick) {
+            Icon(
+              imageVector = AudireIcons.ArrowBack,
+              contentDescription = stringResource(id = R.string.common_action_close),
+            )
+          }
+        },
+        trailingIcon = {
+          IconButton(
+            onClick = {
+              onQueryChange("")
+            },
+          ) {
+            Icon(
+              imageVector = AudireIcons.Close,
+              contentDescription = stringResource(id = R.string.common_action_delete),
+            )
+          }
+        },
+        interactionSource = null,
+      )
+    },
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(horizontal = 16.dp),
+  )
+}

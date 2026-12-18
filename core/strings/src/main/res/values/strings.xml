@@ -149,7 +149,7 @@
     <string name="folder.import.choose_folder">Choose another folder</string>
     <string name="folder.import.scanning">Checking for playable audiobooks…</string>
     <string name="folder.import.no_playable_audio">No playable audio was found. Try another file or folder.</string>
-    <string name="folder.import.access_denied">Listenn couldn’t read this selection. Choose a file or folder you can access.</string>
+    <string name="folder.import.access_denied">Audire couldn’t read this selection. Choose a file or folder you can access.</string>
     <string name="folder.import.failed">The import couldn’t finish. Try selecting the file or folder again.</string>
     <string name="folder.import.back_to_selection">Back to selection</string>
     <string name="folder.import.picker_unavailable">The Android file picker is unavailable.</string>
@@ -193,7 +193,7 @@
     <!-- Button label for granting the storage permission workaround. -->
     <string name="library.storage_permission_bug.action">Grant permission</string>
     <!-- Message explaining why a storage permission workaround is needed. -->
-    <string name="library.storage_permission_bug.message">For certain devices, a system app is missing the necessary permission to access the external storage. This access is essential for Listenn to read your audiobooks.</string>
+    <string name="library.storage_permission_bug.message">For certain devices, a system app is missing the necessary permission to access the external storage. This access is essential for Audire to read your audiobooks.</string>
     <!-- Title for the card explaining a required storage permission workaround. -->
     <string name="library.storage_permission_bug.title">Permission required</string>
     <!-- Media browser title for recently played audiobooks. -->
@@ -202,6 +202,9 @@
     <string name="media_session.library.root">All audiobooks</string>
     <!-- Button label for advancing to the next onboarding step. -->
     <string name="onboarding.action.next">Next</string>
+    <string name="onboarding.definition.word" translatable="false">Audire</string>
+    <string name="onboarding.definition.origin">audīre · Latin verb</string>
+    <string name="onboarding.definition.meaning">To hear.</string>
     <!-- Button label for continuing with analytics disabled. -->
     <string name="onboarding.analytics_consent.action.disable">Continue without analytics</string>
     <!-- Button label for continuing with analytics enabled. -->
@@ -211,15 +214,15 @@
     <!-- Description for analytics consent during onboarding. -->
     <string name="onboarding.analytics_consent.description">Allow us to collect anonymous usage data to help improve the app. You can change this later in settings.</string>
     <!-- Title for analytics consent during onboarding. -->
-    <string name="onboarding.analytics_consent.title">Help improve Listenn</string>
+    <string name="onboarding.analytics_consent.title">Help improve Audire</string>
     <!-- Button label for leaving onboarding and starting playback. -->
     <string name="onboarding.completion.action.start_listening">Start Listening</string>
     <!-- Subtitle on the onboarding completion screen. -->
-    <string name="onboarding.completion.subtitle">Your first audiobook is ready to play. Enjoy your journey with Listenn!</string>
+    <string name="onboarding.completion.subtitle">Your first audiobook is ready to play. Enjoy your journey with Audire!</string>
     <!-- Title on the onboarding completion screen. -->
     <string name="onboarding.completion.title">You\'re All Set!</string>
     <!-- Subtitle explaining file and folder choices in onboarding. -->
-    <string name="onboarding.explanation.subtitle">With Listenn, you can add books as individual files or organize them in folders. You choose!</string>
+    <string name="onboarding.explanation.subtitle">With Audire, you can add books as individual files or organize them in folders. You choose!</string>
     <!-- Title on the onboarding explanation screen. -->
     <string name="onboarding.explanation.title">Your Library, Your Way</string>
     <!-- Title on the onboarding permissions and features screen. -->
@@ -239,7 +242,7 @@
     <!-- Subtitle on the onboarding welcome screen. -->
     <string name="onboarding.welcome.subtitle">Your personal pocket audiobook player. Let\'s get you set up.</string>
     <!-- Title on the onboarding welcome screen. -->
-    <string name="onboarding.welcome.title">Welcome to Listenn!</string>
+    <string name="onboarding.welcome.title">Welcome to Audire!</string>
     <!-- Label for the playback action that skips forward. -->
     <string name="playback.action.fast_forward">Fast forward</string>
     <!-- Content description for a playback button that pauses audio. -->
@@ -315,7 +318,7 @@
     <!-- Message for the dialog asking happy users to rate the app. -->
     <string name="review.request.message" tools:ignore="UnusedResources">Your feedback matters to us! If you have a moment, rate us and share your experience. It helps us to make improvements and offer a better listening experience.</string>
     <!-- Title for the dialog asking happy users to rate the app. -->
-    <string name="review.request.title" tools:ignore="UnusedResources">Enjoying Listenn?</string>
+    <string name="review.request.title" tools:ignore="UnusedResources">Enjoying Audire?</string>
     <!-- Settings about row showing the app version. -->
     <string name="settings.about.app_version.title">App version</string>
     <!-- Title and content description for opening settings. -->
@@ -425,19 +428,19 @@
     <!-- Settings support row for getting help. -->
     <string name="settings.support.get_support.title">Get help</string>
     <!-- Settings support row for helping translate the app. -->
-    <string name="settings.support.help_translating.title">Help translating Listenn</string>
+    <string name="settings.support.help_translating.title">Help translating Audire</string>
     <!-- Settings support row for reporting a problem. -->
     <string name="settings.support.report_issue.title">Report a problem</string>
     <!-- Settings row description for opening the donation/support screen. -->
-    <string name="settings.support.support_voice.summary">Donations help keep Listenn maintained</string>
+    <string name="settings.support.support_audire.summary">Donations help keep Audire maintained</string>
     <!-- Settings row for opening the donation/support screen. -->
-    <string name="settings.support.support_voice.title">Support development</string>
+    <string name="settings.support.support_audire.title">Support development</string>
     <!-- Settings support row for suggesting a product idea. -->
     <string name="settings.support.suggest_idea.title">Suggest an idea</string>
     <!-- Support screen action for donating through Ko-fi. -->
     <string name="support.action.donate_kofi">Donate on Ko-fi</string>
     <!-- Support screen text explaining why support is useful. -->
-    <string name="support.description.maintenance">Listenn is free, open source, and maintained by one developer.</string>
+    <string name="support.description.maintenance">Audire is free, open source, and maintained by one developer.</string>
     <!-- Support screen text under the main description. -->
     <string name="support.description.maintenance_subtitle">Donations help fund ongoing maintenance and development.</string>
     <!-- Support screen heading above the list of what donations enable. -->
@@ -446,8 +449,8 @@
     <string name="support.helps.maintenance">Bug fixes and maintenance</string>
     <!-- Support screen list item: new features. -->
     <string name="support.helps.features">New features</string>
-    <!-- Support screen list item: keeping Listenn free, open source, and ad-free. -->
-    <string name="support.helps.open_source">Keeping Listenn ad-free</string>
+    <!-- Support screen list item: keeping Audire free, open source, and ad-free. -->
+    <string name="support.helps.open_source">Keeping Audire ad-free</string>
     <!-- Title of the support screen. -->
     <string name="support.title">Support development</string>
     <!-- Short label for the launcher shortcut that plays the current book. -->

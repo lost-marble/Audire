@@ -170,7 +170,7 @@ class PopulateTestFiles : CliktCommand() {
       "-metadata", "artist=${book.author}",
       "-metadata", "track=$trackNumber/${book.chapters.size}",
       "-metadata", "genre=Audiobook",
-      "-metadata", "comment=Generated for Voice test library",
+      "-metadata", "comment=Generated for Audire test library",
       "-metadata", "date=2024",
       "-metadata:s:v", "title=Cover",
       "-metadata:s:v", "comment=Cover (front)",
