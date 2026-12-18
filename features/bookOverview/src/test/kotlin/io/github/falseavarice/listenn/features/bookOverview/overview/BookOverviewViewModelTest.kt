@@ -1,0 +1,496 @@
+package io.github.falseavarice.listenn.features.bookOverview.overview
+
+import androidx.datastore.core.DataStore
+import app.cash.molecule.RecompositionMode
+import app.cash.molecule.launchMolecule
+import app.cash.turbine.test
+import io.github.falseavarice.listenn.core.common.AppInfoProvider
+import io.github.falseavarice.listenn.core.common.DispatcherProvider
+import io.github.falseavarice.listenn.core.data.Book
+import io.github.falseavarice.listenn.core.data.BookId
+import io.github.falseavarice.listenn.core.data.BookSortOrder
+import io.github.falseavarice.listenn.core.data.GridMode
+import io.github.falseavarice.listenn.core.data.KioskModeDemoData
+import io.github.falseavarice.listenn.core.data.repo.BookRepository
+import io.github.falseavarice.listenn.core.featureflag.MemoryFeatureFlag
+import io.github.falseavarice.listenn.core.playback.LivePlaybackState
+import io.github.falseavarice.listenn.core.playback.PlayerController
+import io.github.falseavarice.listenn.core.playback.overlay
+import io.github.falseavarice.listenn.core.playback.playstate.PlayStateManager
+import io.github.falseavarice.listenn.core.scanner.DeviceHasStoragePermissionBug
+import io.github.falseavarice.listenn.core.scanner.MediaScanTrigger
+import io.github.falseavarice.listenn.core.ui.GridCount
+import io.github.falseavarice.listenn.features.bookOverview.book
+import io.github.falseavarice.listenn.navigation.Destination
+import io.github.falseavarice.listenn.navigation.Navigator
+import io.mockk.Runs
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Instant
+
+class BookOverviewViewModelTest {
+
+  private val testDispatcher = UnconfinedTestDispatcher()
+  private val dispatcherProvider = DispatcherProvider(testDispatcher, testDispatcher, testDispatcher)
+
+  @Test
+  fun `state updates the current book item from live playback`() = runTest {
+    val currentBook = book(name = "Current", time = 1_000)
+    val otherBook = book(name = "Other", time = 2_000)
+    val livePlaybackFlow = MutableStateFlow<LivePlaybackState?>(null)
+    val viewModel = BookOverviewViewModel(
+      queueRepo = FakeBookQueueRepository(),
+      repo = mockk<BookRepository> {
+        every { flow() } returns MutableStateFlow(listOf(currentBook, otherBook))
+      },
+      mediaScanner = mockk<MediaScanTrigger> {
+        every { scannerActive } returns MutableStateFlow(false)
+        every { hasUnavailableSources } returns MutableStateFlow(false)
+        every { scan(any()) } just Runs
+      },
+      playStateManager = PlayStateManager(),
+      playerController = mockk<PlayerController> {
+        every { livePlaybackStateFlow(currentBook.id) } returns livePlaybackFlow
+      },
+      currentBookStoreDataStore = MemoryDataStore(currentBook.id),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      gridModeStore = MemoryDataStore(GridMode.LIST),
+      gridColumnCountStore = MemoryDataStore(2),
+      bookSortOrderStore = MemoryDataStore(BookSortOrder.Default),
+      rememberSelectedCategoryStore = MemoryDataStore(false),
+      lastSelectedCategoryStore = MemoryDataStore(null),
+      completionThresholdStore = MemoryDataStore(30),
+      hideActiveBookInOverviewStore = MemoryDataStore(true),
+      gridCount = mockk<GridCount> {
+        every { useGridAsDefault() } returns false
+      },
+      navigator = mockk<Navigator>(),
+      appInfoProvider = appInfoProvider(),
+      deviceHasStoragePermissionBug = mockk<DeviceHasStoragePermissionBug> {
+        every { hasBug } returns MutableStateFlow(false)
+      },
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      experimentalPlaybackPersistenceFeatureFlag = MemoryFeatureFlag(true),
+      kioskModeFeatureFlag = MemoryFeatureFlag(false),
+      dispatcherProvider = dispatcherProvider,
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      val initial = awaitItem()
+      val initialCurrentItem = initial.currentBook(currentBook.id)
+      val initialOtherItem = initial.currentBook(otherBook.id)
+      val initialKeys = initial.books.values.flatMap { it.keys }
+
+      assertEquals(expected = currentBook.toItemViewState(), actual = initialCurrentItem)
+      assertEquals(expected = otherBook.toItemViewState(), actual = initialOtherItem)
+
+      val livePlaybackState = LivePlaybackState(
+        bookId = currentBook.id,
+        chapterId = currentBook.chapters.first().id,
+        positionMs = 6_000,
+        isPlaying = true,
+        playbackSpeed = 1F,
+      )
+      livePlaybackFlow.value = livePlaybackState
+      yield()
+
+      assertEquals(expected = initialKeys, actual = initial.books.values.flatMap { it.keys })
+      assertEquals(expected = currentBook.overlay(livePlaybackState).toItemViewState(), actual = initial.currentBook(currentBook.id))
+      assertEquals(expected = initialOtherItem, actual = initial.currentBook(otherBook.id))
+      expectNoEvents()
+    }
+  }
+
+  @Test
+  fun `onSearchQueryChange filters books in-place`() = runTest {
+    val book1 = book(name = "Harry Potter", time = 1_000)
+    val book2 = book(name = "Lord of the Rings", time = 2_000)
+    val viewModel = BookOverviewViewModel(
+      queueRepo = FakeBookQueueRepository(),
+      repo = mockk<BookRepository> {
+        every { flow() } returns MutableStateFlow(listOf(book1, book2))
+      },
+      mediaScanner = mockk<MediaScanTrigger> {
+        every { scannerActive } returns MutableStateFlow(false)
+        every { hasUnavailableSources } returns MutableStateFlow(false)
+        every { scan(any()) } just Runs
+      },
+      playStateManager = PlayStateManager(),
+      playerController = mockk(),
+      currentBookStoreDataStore = MemoryDataStore(null),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      gridModeStore = MemoryDataStore(GridMode.LIST),
+      gridColumnCountStore = MemoryDataStore(2),
+      bookSortOrderStore = MemoryDataStore(BookSortOrder.Default),
+      rememberSelectedCategoryStore = MemoryDataStore(false),
+      lastSelectedCategoryStore = MemoryDataStore(null),
+      completionThresholdStore = MemoryDataStore(30),
+      hideActiveBookInOverviewStore = MemoryDataStore(true),
+      gridCount = mockk<GridCount> {
+        every { useGridAsDefault() } returns false
+      },
+      navigator = mockk<Navigator>(),
+      appInfoProvider = appInfoProvider(),
+      deviceHasStoragePermissionBug = mockk<DeviceHasStoragePermissionBug> {
+        every { hasBug } returns MutableStateFlow(false)
+      },
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      experimentalPlaybackPersistenceFeatureFlag = MemoryFeatureFlag(false),
+      kioskModeFeatureFlag = MemoryFeatureFlag(false),
+      dispatcherProvider = dispatcherProvider,
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      val initial = awaitItem()
+      assertEquals(expected = listOf(book1.id, book2.id), actual = initial.books.values.flatMap { it.keys })
+
+      viewModel.onSearchQueryChange("potter")
+      val filtered = awaitItem()
+      assertEquals(expected = "potter", actual = filtered.searchQuery)
+      assertEquals(expected = listOf(book1.id), actual = filtered.books.values.flatMap { it.keys })
+
+      viewModel.onSearchQueryChange("")
+      val reset = awaitItem()
+      assertEquals(expected = listOf(book1.id, book2.id), actual = reset.books.values.flatMap { it.keys })
+    }
+  }
+
+  @Test
+  fun `state uses demo books in kiosk mode`() = runTest {
+    val viewModel = BookOverviewViewModel(
+      queueRepo = FakeBookQueueRepository(),
+      repo = mockk<BookRepository> {
+        every { flow() } returns MutableStateFlow(emptyList())
+      },
+      mediaScanner = mockk<MediaScanTrigger> {
+        every { scannerActive } returns MutableStateFlow(false)
+        every { hasUnavailableSources } returns MutableStateFlow(false)
+        every { scan(any()) } just Runs
+      },
+      playStateManager = PlayStateManager(),
+      playerController = mockk(),
+      currentBookStoreDataStore = MemoryDataStore(null),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      gridModeStore = MemoryDataStore(GridMode.LIST),
+      gridColumnCountStore = MemoryDataStore(2),
+      bookSortOrderStore = MemoryDataStore(BookSortOrder.Default),
+      rememberSelectedCategoryStore = MemoryDataStore(false),
+      lastSelectedCategoryStore = MemoryDataStore(null),
+      completionThresholdStore = MemoryDataStore(30),
+      hideActiveBookInOverviewStore = MemoryDataStore(true),
+      gridCount = mockk<GridCount> {
+        every { useGridAsDefault() } returns false
+      },
+      navigator = mockk<Navigator>(),
+      appInfoProvider = appInfoProvider(),
+      deviceHasStoragePermissionBug = mockk<DeviceHasStoragePermissionBug> {
+        every { hasBug } returns MutableStateFlow(false)
+      },
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      experimentalPlaybackPersistenceFeatureFlag = MemoryFeatureFlag(false),
+      kioskModeFeatureFlag = MemoryFeatureFlag(true),
+      dispatcherProvider = dispatcherProvider,
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      val state = awaitItem()
+      assertEquals(
+        expected = KioskModeDemoData.demoAudiobooks.map {
+          it.id
+        },
+        actual = state.books.getValue(BookOverviewCategory.OVERVIEW).keys.toList(),
+      )
+      assertEquals(expected = "Echoes of Tomorrow", actual = state.currentBook(KioskModeDemoData.currentlyPlaying.id).name)
+    }
+  }
+
+  @Test
+  fun `folder picker icon is hidden when folder picker in settings flag is true`() = runTest {
+    val viewModel = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(true),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      assertEquals(expected = false, actual = awaitItem().showFolderPickerIcon)
+    }
+  }
+
+  @Test
+  fun `folder picker icon is shown once when flag is false`() = runTest {
+    val viewModel = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      assertEquals(expected = true, actual = awaitItem().showFolderPickerIcon)
+    }
+  }
+
+  @Test
+  fun `folder picker icon is hidden when moved dialog was shown`() = runTest {
+    val viewModel = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = MemoryDataStore(true),
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      assertEquals(expected = false, actual = awaitItem().showFolderPickerIcon)
+    }
+  }
+
+  @Test
+  fun `folder picker icon is hidden for installs on migration cutoff date`() = runTest {
+    val viewModel = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      appInfoProvider = appInfoProvider(installTime = Instant.parse("2026-06-17T00:00:00Z")),
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      assertEquals(expected = false, actual = awaitItem().showFolderPickerIcon)
+    }
+  }
+
+  @Test
+  fun `folder picker click shows moved dialog instead of navigating`() = runTest {
+    val navigator = mockk<Navigator>(relaxed = true)
+    val viewModel = viewModel(
+      navigator = navigator,
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      assertEquals(expected = null, actual = awaitItem().dialog)
+
+      viewModel.onBookFolderClick()
+
+      assertEquals(expected = BookOverviewViewState.Dialog.FolderPickerMovedToSettings, actual = awaitItem().dialog)
+      verify(exactly = 0) {
+        navigator.goTo(Destination.FolderPicker)
+      }
+    }
+  }
+
+  @Test
+  fun `clicking a book opens its details`() {
+    val navigator = mockk<Navigator>(relaxed = true)
+    val audiobook = book(name = "The Fellowship of the Ring")
+    val viewModel = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      navigator = navigator,
+    )
+
+    viewModel.onBookClick(audiobook.id)
+
+    verify(exactly = 1) {
+      navigator.goTo(Destination.BookDetails(audiobook.id))
+    }
+  }
+
+  @Test
+  fun `now playing control toggles playback on the overview`() {
+    val navigator = mockk<Navigator>(relaxed = true)
+    val player = mockk<PlayerController>(relaxed = true)
+    val viewModel = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      navigator = navigator,
+      playerController = player,
+    )
+
+    viewModel.playPause()
+
+    verify(exactly = 1) { player.playPause() }
+    verify(exactly = 0) { navigator.goTo(any()) }
+  }
+
+  @Test
+  fun `dismissing moved dialog marks it shown and hides folder picker icon`() = runTest {
+    val folderPickerMovedDialogShownStore = MemoryDataStore(false)
+    val viewModel = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = folderPickerMovedDialogShownStore,
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      assertEquals(expected = true, actual = awaitItem().showFolderPickerIcon)
+
+      viewModel.onBookFolderClick()
+      assertEquals(expected = BookOverviewViewState.Dialog.FolderPickerMovedToSettings, actual = awaitItem().dialog)
+
+      viewModel.onFolderPickerMovedDialogDismiss()
+
+      val dismissed = awaitItem()
+      assertEquals(expected = null, actual = dismissed.dialog)
+      if (dismissed.showFolderPickerIcon) {
+        assertEquals(expected = false, actual = awaitItem().showFolderPickerIcon)
+      } else {
+        assertEquals(expected = false, actual = dismissed.showFolderPickerIcon)
+      }
+    }
+  }
+
+  @Test
+  fun `onSortOrderChange updates sort order and sorts books accordingly`() = runTest {
+    val bookA = book(name = "Alpha", lastPlayedAt = java.time.Instant.ofEpochMilli(100))
+    val bookZ = book(name = "Zeta", lastPlayedAt = java.time.Instant.ofEpochMilli(200))
+    val sortOrderStore = MemoryDataStore(BookSortOrder.BY_LAST_PLAYED)
+    val viewModel = BookOverviewViewModel(
+      queueRepo = FakeBookQueueRepository(),
+      repo = mockk<BookRepository> {
+        every { flow() } returns MutableStateFlow(listOf(bookA, bookZ))
+      },
+      mediaScanner = mockk<MediaScanTrigger> {
+        every { scannerActive } returns MutableStateFlow(false)
+        every { hasUnavailableSources } returns MutableStateFlow(false)
+        every { scan(any()) } just Runs
+      },
+      playStateManager = PlayStateManager(),
+      playerController = mockk(),
+      currentBookStoreDataStore = MemoryDataStore(null),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      gridModeStore = MemoryDataStore(GridMode.LIST),
+      gridColumnCountStore = MemoryDataStore(2),
+      bookSortOrderStore = sortOrderStore,
+      rememberSelectedCategoryStore = MemoryDataStore(false),
+      lastSelectedCategoryStore = MemoryDataStore(null),
+      completionThresholdStore = MemoryDataStore(30),
+      hideActiveBookInOverviewStore = MemoryDataStore(true),
+      gridCount = mockk<GridCount> {
+        every { useGridAsDefault() } returns false
+      },
+      navigator = mockk(),
+      appInfoProvider = appInfoProvider(),
+      deviceHasStoragePermissionBug = mockk<DeviceHasStoragePermissionBug> {
+        every { hasBug } returns MutableStateFlow(false)
+      },
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      experimentalPlaybackPersistenceFeatureFlag = MemoryFeatureFlag(false),
+      kioskModeFeatureFlag = MemoryFeatureFlag(false),
+      dispatcherProvider = dispatcherProvider,
+    )
+
+    backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+      viewModel.state()
+    }.test {
+      val initial = awaitItem()
+      assertEquals(BookSortOrder.BY_LAST_PLAYED, initial.sortOrder)
+      assertEquals(listOf(bookZ.id, bookA.id), initial.books.values.flatMap { it.keys })
+
+      viewModel.onSortOrderChange(BookSortOrder.BY_NAME_ASC)
+      val updated = awaitItem()
+      assertEquals(BookSortOrder.BY_NAME_ASC, updated.sortOrder)
+      assertEquals(listOf(bookA.id, bookZ.id), updated.books.values.flatMap { it.keys })
+    }
+  }
+
+  private fun BookOverviewViewState.currentBook(bookId: BookId): BookOverviewItemViewState {
+    return books.values.firstNotNullOf { it[bookId]?.value }
+  }
+
+  @Test
+  fun `retiring the library stops repository collection`() = runTest {
+    val books = MutableStateFlow<List<Book>>(emptyList())
+    val screen = viewModel(
+      folderPickerInSettingsFeatureFlag = MemoryFeatureFlag(false),
+      folderPickerMovedDialogShownStore = MemoryDataStore(false),
+      library = books,
+    )
+    assertEquals(1, books.subscriptionCount.value)
+    screen.close()
+    assertEquals(0, books.subscriptionCount.value)
+  }
+
+  private fun viewModel(
+    folderPickerInSettingsFeatureFlag: MemoryFeatureFlag<Boolean>,
+    folderPickerMovedDialogShownStore: DataStore<Boolean>,
+    navigator: Navigator = mockk(),
+    appInfoProvider: AppInfoProvider = appInfoProvider(),
+    playerController: PlayerController = mockk(),
+    library: Flow<List<Book>> = MutableStateFlow(emptyList()),
+  ): BookOverviewViewModel {
+    return BookOverviewViewModel(
+      queueRepo = FakeBookQueueRepository(),
+      repo = mockk<BookRepository> {
+        every { flow() } returns library
+      },
+      mediaScanner = mockk<MediaScanTrigger> {
+        every { scannerActive } returns MutableStateFlow(false)
+        every { hasUnavailableSources } returns MutableStateFlow(false)
+        every { scan(any()) } just Runs
+      },
+      playStateManager = PlayStateManager(),
+      playerController = playerController,
+      currentBookStoreDataStore = MemoryDataStore(null),
+      folderPickerMovedDialogShownStore = folderPickerMovedDialogShownStore,
+      gridModeStore = MemoryDataStore(GridMode.LIST),
+      gridColumnCountStore = MemoryDataStore(2),
+      bookSortOrderStore = MemoryDataStore(BookSortOrder.Default),
+      rememberSelectedCategoryStore = MemoryDataStore(false),
+      lastSelectedCategoryStore = MemoryDataStore(null),
+      completionThresholdStore = MemoryDataStore(30),
+      hideActiveBookInOverviewStore = MemoryDataStore(true),
+      gridCount = mockk<GridCount> {
+        every { useGridAsDefault() } returns false
+      },
+      navigator = navigator,
+      appInfoProvider = appInfoProvider,
+      deviceHasStoragePermissionBug = mockk<DeviceHasStoragePermissionBug> {
+        every { hasBug } returns MutableStateFlow(false)
+      },
+      folderPickerInSettingsFeatureFlag = folderPickerInSettingsFeatureFlag,
+      experimentalPlaybackPersistenceFeatureFlag = MemoryFeatureFlag(false),
+      kioskModeFeatureFlag = MemoryFeatureFlag(false),
+      dispatcherProvider = dispatcherProvider,
+    )
+  }
+
+  private fun appInfoProvider(installTime: Instant = Instant.parse("2026-06-16T00:00:00Z")): AppInfoProvider {
+    return mockk {
+      every { this@mockk.installTime } returns installTime
+    }
+  }
+}
+
+private class MemoryDataStore<T>(initial: T) : DataStore<T> {
+
+  private val value = MutableStateFlow(initial)
+
+  override val data: Flow<T> get() = value
+
+  override suspend fun updateData(transform: suspend (t: T) -> T): T {
+    return value.updateAndGet { transform(it) }
+  }
+}

@@ -1,0 +1,2 @@
+* Hörbuchordner oder -dateien erneut verbinden, wenn Android den Zugriff verliert.
+* Übersichtlicherer Import und Wiedergabesteuerung sowie Verbesserungen bei Hörbuchdetails und Kapitelnavigation.

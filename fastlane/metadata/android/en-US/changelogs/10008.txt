@@ -1,0 +1,2 @@
+* Reconnect audiobook folders or files when Android loses access.
+* Clearer first import and playback controls, with audiobook details and chapter navigation improvements.

@@ -1,0 +1,108 @@
+name: Publish Listenn Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Publish a separately installable preview APK
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: listenn-android-release
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main' && !inputs.preview
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      checks: write
+
+  publish:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build_setup
+      - name: Build the signed production APK
+        env:
+          LISTENN_KEYSTORE_BASE64: ${{ secrets.LISTENN_KEYSTORE_BASE64 }}
+          LISTENN_SIGNING_PASSWORD: ${{ secrets.LISTENN_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${LISTENN_KEYSTORE_BASE64:?Set the LISTENN_KEYSTORE_BASE64 Actions secret}"
+          : "${LISTENN_SIGNING_PASSWORD:?Set the LISTENN_SIGNING_PASSWORD Actions secret}"
+          umask 077
+          mkdir -p signing
+          trap 'rm -f signing/listenn.p12' EXIT
+          printf '%s' "$LISTENN_KEYSTORE_BASE64" | base64 --decode > signing/listenn.p12
+          unset LISTENN_KEYSTORE_BASE64
+          ./gradlew --no-scan --no-configuration-cache :app:assembleFreeRelease
+
+      - name: Verify the artifact and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          release_dir="$RUNNER_TEMP/listenn-release"
+          mkdir -p "$release_dir"
+          cp app/build/outputs/apk/free/release/app-free-release.apk "$release_dir/Listenn.apk"
+          version=$(./scripts/verify-release-apk.sh "$release_dir/Listenn.apk")
+          tag="v$version"
+          existing_tag=$(git ls-remote --refs origin "refs/tags/$tag" | cut -f1)
+          if [[ -n "$existing_tag" && "$existing_tag" != "$GITHUB_SHA" ]]; then
+            echo "Tag $tag already points to a different commit." >&2
+            exit 1
+          fi
+          cd "$release_dir"
+          sha256sum Listenn.apk > Listenn.apk.sha256
+          gh release create "$tag" Listenn.apk Listenn.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Listenn $version" \
+            --generate-notes --latest
+
+  publish-preview:
+    if: github.ref == 'refs/heads/main' && inputs.preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build_setup
+      - name: Build and verify the preview APK
+        run: |
+          set -euo pipefail
+          ./gradlew --no-scan :app:assembleFreeDebug -Plistenn.preview=true
+          preview_dir="$RUNNER_TEMP/listenn-preview"
+          mkdir -p "$preview_dir"
+          apk="$preview_dir/Listenn-preview.apk"
+          cp app/build/outputs/apk/free/debug/app-free-debug.apk "$apk"
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          badging=$("${apksigner%/*}/aapt2" dump badging "$apk")
+          grep -q "^package: name='io.github.falseavarice.listenn.preview'" <<< "$badging"
+          version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" <<< "$badging")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          "$apksigner" verify "$apk"
+          (cd "$preview_dir" && sha256sum Listenn-preview.apk > Listenn-preview.apk.sha256)
+          printf 'LISTENN_PREVIEW_VERSION=%s\n' "$version" >> "$GITHUB_ENV"
+
+      - name: Publish the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/listenn-preview"
+          cat > release-notes.md <<'EOF'
+          Preview build for Android 9 and later.
+
+          Download **Listenn-preview.apk**, install it, and open **Listenn [Debug]**. It installs alongside the current Listenn release and has a separate library, settings, and listening progress.
+          EOF
+          gh release create "v$LISTENN_PREVIEW_VERSION-preview.$GITHUB_RUN_NUMBER" \
+            Listenn-preview.apk Listenn-preview.apk.sha256 --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Listenn $LISTENN_PREVIEW_VERSION Preview" \
+            --prerelease --latest=false --notes-file release-notes.md
