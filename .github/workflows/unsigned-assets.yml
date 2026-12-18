@@ -1,0 +1,40 @@
+name: Attach unsigned Audire APK to a draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing draft release tag
+        required: true
+      blob:
+        description: Git blob ID of the unsigned APK in this repository
+        required: true
+      sha256:
+        description: SHA-256 of the verified local APK
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the APK and attach it without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          BLOB: ${{ inputs.blob }}
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+){1,2}$ ]]
+          [[ "$BLOB" =~ ^[0-9a-f]{40}$ && "$SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" == true ]]
+          apk="Audire-$TAG-unsigned.apk"
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$BLOB" -H 'Accept: application/vnd.github.raw+json' > "$apk"
+          printf '%s  %s\n' "$SHA256" "$apk" > "$apk.sha256"
+          sha256sum -c "$apk.sha256"
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$apk" "$apk.sha256"
