@@ -202,6 +202,9 @@
     <string name="media_session.library.root">All audiobooks</string>
     <!-- Button label for advancing to the next onboarding step. -->
     <string name="onboarding.action.next">Next</string>
+    <string name="onboarding.definition.word" translatable="false">Audire</string>
+    <string name="onboarding.definition.origin">audīre · Latin verb</string>
+    <string name="onboarding.definition.meaning">To hear.</string>
     <!-- Button label for continuing with analytics disabled. -->
     <string name="onboarding.analytics_consent.action.disable">Continue without analytics</string>
     <!-- Button label for continuing with analytics enabled. -->

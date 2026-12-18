@@ -1,6 +1,5 @@
 ﻿package io.github.falseavarice.audire.features.onboarding.explanation
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -31,10 +29,10 @@ import androidx.compose.ui.unit.dp
 import io.github.falseavarice.audire.core.common.rootGraphAs
 import io.github.falseavarice.audire.core.ui.AudireTheme
 import io.github.falseavarice.audire.core.ui.GlassActionButton
+import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
 import io.github.falseavarice.audire.core.ui.GlassScaffold
 import io.github.falseavarice.audire.core.ui.GlassTopBar
 import io.github.falseavarice.audire.core.ui.icons.AudireIcons
-import io.github.falseavarice.audire.features.onboarding.R
 import io.github.falseavarice.audire.core.strings.R as StringsR
 
 @Composable
@@ -119,16 +117,14 @@ fun OnboardingExplanation(
     },
     content = { contentPadding ->
       Column(Modifier.padding(contentPadding)) {
-        if (shouldShowImage()) {
-          Image(
+        if (shouldShowIcon()) {
+          GlassFeatureIcon(
+            imageVector = AudireIcons.LibraryBooks,
             modifier = Modifier
-              .padding(top = 32.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
               .weight(1F)
               .heightIn(max = 400.dp)
-              .padding(horizontal = 32.dp)
-              .align(CenterHorizontally),
-            painter = painterResource(id = R.drawable.bookshelf_artwork),
-            contentDescription = null,
+              .align(CenterHorizontally)
+              .padding(vertical = 16.dp),
           )
         }
         Column(Modifier.weight(2F)) {
@@ -167,7 +163,7 @@ fun OnboardingExplanation(
 }
 
 @Composable
-private fun shouldShowImage(): Boolean {
+private fun shouldShowIcon(): Boolean {
   val localWindowInfo = LocalWindowInfo.current
   val thresholdPx = with(LocalDensity.current) { 500.dp.toPx() }
   return localWindowInfo.containerSize.height > thresholdPx

@@ -108,6 +108,11 @@ sealed interface Destination {
   }
 
   @Serializable
+  data object OnboardingDefinition : Compose {
+    override val trackingName: String get() = "OnboardingDefinition"
+  }
+
+  @Serializable
   data object OnboardingWelcome : Compose {
     override val trackingName: String get() = "OnboardingWelcome"
   }

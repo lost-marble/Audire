@@ -1,6 +1,5 @@
 ﻿package io.github.falseavarice.audire.features.onboarding.completion
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
@@ -16,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,10 +26,10 @@ import dev.zacsweers.metro.Provides
 import io.github.falseavarice.audire.core.common.rootGraphAs
 import io.github.falseavarice.audire.core.ui.AudireTheme
 import io.github.falseavarice.audire.core.ui.GlassActionButton
+import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
 import io.github.falseavarice.audire.core.ui.GlassScaffold
 import io.github.falseavarice.audire.core.ui.GlassTopBar
 import io.github.falseavarice.audire.core.ui.icons.AudireIcons
-import io.github.falseavarice.audire.features.onboarding.R
 import io.github.falseavarice.audire.navigation.Destination
 import io.github.falseavarice.audire.navigation.NavEntryProvider
 import io.github.falseavarice.audire.core.strings.R as StringsR
@@ -93,15 +91,14 @@ private fun OnboardingCompletion(
     },
     content = { contentPadding ->
       Column(Modifier.padding(contentPadding)) {
-        if (shouldShowImage()) {
-          Image(
+        if (shouldShowIcon()) {
+          GlassFeatureIcon(
+            imageVector = AudireIcons.Check,
             modifier = Modifier
               .weight(1F)
               .heightIn(max = 400.dp)
-              .padding(top = 32.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
-              .align(Alignment.CenterHorizontally),
-            painter = painterResource(id = R.drawable.completion_artwork),
-            contentDescription = null,
+              .align(Alignment.CenterHorizontally)
+              .padding(vertical = 16.dp),
           )
         }
 
@@ -125,7 +122,7 @@ private fun OnboardingCompletion(
 }
 
 @Composable
-private fun shouldShowImage(): Boolean {
+private fun shouldShowIcon(): Boolean {
   val localWindowInfo = LocalWindowInfo.current
   val thresholdPx = with(LocalDensity.current) { 500.dp.toPx() }
   return localWindowInfo.containerSize.height > thresholdPx

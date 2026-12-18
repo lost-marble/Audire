@@ -22,7 +22,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
 import io.github.falseavarice.audire.core.ui.GlassScaffold
+import io.github.falseavarice.audire.core.ui.icons.AudireIcons
 import io.github.falseavarice.audire.features.folderPicker.R
 import io.github.falseavarice.audire.features.folderPicker.folderPicker.FileTypeSelection
 import io.github.falseavarice.audire.navigation.Origin
@@ -44,15 +46,20 @@ internal fun SelectFolder(
     content = { contentPadding ->
       Column(Modifier.padding(contentPadding)) {
         if (shouldShowImage()) {
-          Image(
-            modifier = Modifier
-              .weight(1F)
-              .heightIn(max = 400.dp)
-              .padding(top = 32.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
-              .align(Alignment.CenterHorizontally),
-            painter = painterResource(id = R.drawable.folder_type_artwork),
-            contentDescription = null,
-          )
+          val artworkModifier = Modifier
+            .weight(1F)
+            .heightIn(max = 400.dp)
+            .padding(top = 32.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
+            .align(Alignment.CenterHorizontally)
+          if (origin == Origin.Onboarding) {
+            GlassFeatureIcon(AudireIcons.Folder, artworkModifier)
+          } else {
+            Image(
+              modifier = artworkModifier,
+              painter = painterResource(id = R.drawable.folder_type_artwork),
+              contentDescription = null,
+            )
+          }
         }
 
         Column(Modifier.weight(2F)) {

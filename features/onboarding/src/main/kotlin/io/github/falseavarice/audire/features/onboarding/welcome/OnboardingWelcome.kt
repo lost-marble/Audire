@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,14 +24,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.falseavarice.audire.core.common.rootGraphAs
 import io.github.falseavarice.audire.core.ui.AudireTheme
 import io.github.falseavarice.audire.core.ui.GlassActionButton
+import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
 import io.github.falseavarice.audire.core.ui.GlassScaffold
-import io.github.falseavarice.audire.core.ui.glassSurface
+import io.github.falseavarice.audire.core.ui.icons.AudireIcons
 import io.github.falseavarice.audire.core.strings.R as StringsR
 import io.github.falseavarice.audire.core.ui.R as UiR
 
@@ -45,9 +48,66 @@ fun OnboardingWelcome(modifier: Modifier = Modifier) {
 }
 
 @Composable
+internal fun OnboardingDefinition(
+  onNext: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  IntroPage(onNext, modifier) {
+    Image(
+      painter = painterResource(UiR.drawable.audire_logo),
+      contentDescription = null,
+      modifier = Modifier.size(120.dp).clip(RoundedCornerShape(26)),
+    )
+    Text(
+      text = stringResource(StringsR.string.onboarding_definition_word),
+      style = MaterialTheme.typography.displayLarge,
+      fontFamily = FontFamily.Serif,
+      textAlign = TextAlign.Center,
+    )
+    Text(
+      text = stringResource(StringsR.string.onboarding_definition_origin),
+      style = MaterialTheme.typography.titleMedium,
+      fontStyle = FontStyle.Italic,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+    Text(
+      text = stringResource(StringsR.string.onboarding_definition_meaning),
+      style = MaterialTheme.typography.headlineSmall,
+      textAlign = TextAlign.Center,
+    )
+  }
+}
+
+@Composable
 private fun OnboardingWelcome(
   onNext: () -> Unit,
   modifier: Modifier = Modifier,
+) {
+  IntroPage(onNext, modifier) {
+    val minHeightForIcon = with(LocalDensity.current) { 440.dp.toPx() }
+    if (LocalWindowInfo.current.containerSize.height > minHeightForIcon) {
+      GlassFeatureIcon(AudireIcons.VolumeUp)
+    }
+    Text(
+      text = stringResource(StringsR.string.onboarding_welcome_title),
+      style = MaterialTheme.typography.displayMedium,
+      textAlign = TextAlign.Center,
+    )
+    Text(
+      text = stringResource(StringsR.string.onboarding_welcome_subtitle),
+      style = MaterialTheme.typography.bodyLarge,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+  }
+}
+
+@Composable
+private fun IntroPage(
+  onNext: () -> Unit,
+  modifier: Modifier = Modifier,
+  content: @Composable () -> Unit,
 ) {
   GlassScaffold(
     modifier = modifier,
@@ -77,36 +137,17 @@ private fun OnboardingWelcome(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
-        val minHeightForLogo = with(LocalDensity.current) { 440.dp.toPx() }
-        if (LocalWindowInfo.current.containerSize.height > minHeightForLogo) {
-          Box(
-            modifier = Modifier
-              .size(150.dp)
-              .glassSurface(shape = CircleShape, elevation = 8.dp),
-            contentAlignment = Alignment.Center,
-          ) {
-            Image(
-              modifier = Modifier
-                .size(118.dp)
-                .clip(CircleShape),
-              painter = painterResource(UiR.drawable.audire_logo),
-              contentDescription = null,
-            )
-          }
-        }
-        Text(
-          text = stringResource(StringsR.string.onboarding_welcome_title),
-          style = MaterialTheme.typography.displayMedium,
-          textAlign = TextAlign.Center,
-        )
-        Text(
-          text = stringResource(StringsR.string.onboarding_welcome_subtitle),
-          style = MaterialTheme.typography.bodyLarge,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          textAlign = TextAlign.Center,
-        )
+        content()
       }
     }
+  }
+}
+
+@Composable
+@Preview
+private fun OnboardingDefinitionPreview() {
+  AudireTheme {
+    OnboardingDefinition(onNext = {})
   }
 }
 

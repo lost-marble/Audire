@@ -80,6 +80,7 @@ fun SelectFolderType(
   }
   SelectFolderType(
     viewState = viewModel.viewState(),
+    origin = origin,
     onFolderModeSelect = viewModel::setFolderMode,
     onAddClick = viewModel::add,
     onBackClick = viewModel::onCloseClick,
@@ -88,6 +89,7 @@ fun SelectFolderType(
 
 @Composable
 private fun SelectFolderType(
+  origin: Origin,
   viewState: SelectFolderTypeViewState,
   onFolderModeSelect: (FolderMode) -> Unit,
   onAddClick: () -> Unit,
@@ -104,6 +106,7 @@ private fun SelectFolderType(
     },
   ) { contentPadding ->
     Content(
+      origin = origin,
       contentPadding = contentPadding,
       onFolderModeSelect = onFolderModeSelect,
       onBackClick = onBackClick,
@@ -114,6 +117,7 @@ private fun SelectFolderType(
 
 @Composable
 private fun Content(
+  origin: Origin,
   contentPadding: PaddingValues,
   viewState: SelectFolderTypeViewState,
   onFolderModeSelect: (FolderMode) -> Unit,
@@ -179,6 +183,7 @@ private fun Content(
           FolderModeBook(
             modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, end = 8.dp, start = 8.dp),
             book = book,
+            origin = origin,
           )
         }
         item { Spacer(modifier = Modifier.size(24.dp)) }
@@ -212,6 +217,7 @@ private fun AppBar(
 @Composable
 private fun SelectFolderTypePreview() {
   SelectFolderType(
+    origin = Origin.Onboarding,
     onBackClick = {},
     onFolderModeSelect = {},
     viewState = SelectFolderTypeViewState(

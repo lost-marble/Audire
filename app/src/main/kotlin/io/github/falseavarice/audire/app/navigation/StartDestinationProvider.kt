@@ -45,7 +45,7 @@ class StartDestinationProvider(
     }
 
     if (showOnboarding) {
-      return listOf(Destination.OnboardingWelcome)
+      return listOf(Destination.OnboardingDefinition)
     }
 
     val goToBook = intent.getBooleanExtra(MainActivity.Companion.NI_GO_TO_BOOK, false)

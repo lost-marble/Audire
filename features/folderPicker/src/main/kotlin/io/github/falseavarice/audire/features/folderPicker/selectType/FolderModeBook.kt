@@ -14,25 +14,33 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import io.github.falseavarice.audire.core.ui.GlassCard
+import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
+import io.github.falseavarice.audire.core.ui.icons.AudireIcons
+import io.github.falseavarice.audire.navigation.Origin
 import io.github.falseavarice.audire.core.strings.R as StringsR
 import io.github.falseavarice.audire.core.ui.R as UiR
 
 @Composable
 internal fun FolderModeBook(
   book: SelectFolderTypeViewState.Book,
+  origin: Origin,
   modifier: Modifier = Modifier,
 ) {
   GlassCard(modifier) {
     Column {
-      Image(
-        modifier = Modifier
-          .aspectRatio(16F / 9F)
-          .padding(start = 8.dp, end = 8.dp, top = 8.dp)
-          .clip(MaterialTheme.shapes.medium),
-        contentScale = ContentScale.Crop,
-        painter = painterResource(id = UiR.drawable.album_art),
-        contentDescription = null,
-      )
+      val coverModifier = Modifier
+        .aspectRatio(16F / 9F)
+        .padding(start = 8.dp, end = 8.dp, top = 8.dp)
+      if (origin == Origin.Onboarding) {
+        GlassFeatureIcon(AudireIcons.Book, coverModifier)
+      } else {
+        Image(
+          modifier = coverModifier.clip(MaterialTheme.shapes.medium),
+          contentScale = ContentScale.Crop,
+          painter = painterResource(id = UiR.drawable.album_art),
+          contentDescription = null,
+        )
+      }
       Text(
         modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
         text = book.name,
