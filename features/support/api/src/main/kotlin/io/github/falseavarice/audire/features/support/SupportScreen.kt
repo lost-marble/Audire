@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -125,7 +125,7 @@ private fun SupportHeader() {
       horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       Image(
-        modifier = Modifier.size(40.dp).clip(CircleShape),
+        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(26)),
         painter = painterResource(UiR.drawable.audire_logo),
         contentDescription = null,
       )
