@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,14 +49,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -69,8 +72,11 @@ import io.github.falseavarice.audire.core.common.rootGraphAs
 import io.github.falseavarice.audire.core.data.BookId
 import io.github.falseavarice.audire.core.data.BookSortOrder
 import io.github.falseavarice.audire.core.ui.AudireTheme
+import io.github.falseavarice.audire.core.ui.GlassActionButton
 import io.github.falseavarice.audire.core.ui.GlassAlertDialog
+import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
 import io.github.falseavarice.audire.core.ui.GlassScaffold
+import io.github.falseavarice.audire.core.ui.SetupHeading
 import io.github.falseavarice.audire.core.ui.glassSurface
 import io.github.falseavarice.audire.core.ui.icons.AudireIcons
 import io.github.falseavarice.audire.features.bookOverview.bottomSheet.BottomSheetItem
@@ -269,7 +275,8 @@ internal fun BookOverview(
     if (topBarHeightPx > 0f) with(density) { topBarHeightPx.toDp() } else initialTopBarHeightDp
   }
 
-  val nestedScrollConnection = remember {
+  val pinSearch = viewState.searchQuery.isNotEmpty() || viewState.inSelectionMode || viewState.showAddBookHint
+  val nestedScrollConnection = remember(pinSearch, density, initialTopBarHeightDp) {
     object : NestedScrollConnection {
       override fun onPreScroll(
         available: Offset,
@@ -291,7 +298,7 @@ internal fun BookOverview(
       ): Offset {
         val maxOffset = if (topBarHeightPx > 0f) topBarHeightPx else with(density) { initialTopBarHeightDp.toPx() }
         // Only hide top bar when the list actually scrolled up (has content to scroll)
-        if (consumed.y < 0f && maxOffset > 0f) {
+        if (!pinSearch && consumed.y < 0f && maxOffset > 0f) {
           topBarOffsetHeightPx = (topBarOffsetHeightPx + consumed.y).coerceIn(-maxOffset, 0f)
         }
         return Offset.Zero
@@ -358,6 +365,7 @@ internal fun BookOverview(
       @Composable
       fun TopBarContent() {
         BookOverviewTopBar(
+          onAddAudiobook = onAddAudiobook,
           viewState = viewState,
           onBookFolderClick = onBookFolderClick,
           onSettingsClick = onSettingsClick,
@@ -382,34 +390,45 @@ internal fun BookOverview(
           end = 12.dp,
           bottom = 44.dp,
         )
-        if (!hasBooks && viewState.searchQuery.isNotBlank()) {
-          Box(
+        val noResults = !hasBooks && viewState.searchQuery.isNotBlank()
+        val emptyLibrary = viewState.selectedTab == OverviewTab.Books && viewState.showAddBookHint && !hasBooks
+        if (noResults || emptyLibrary) {
+          Column(
             modifier = Modifier
               .fillMaxSize()
               .padding(listContentPadding)
-              .padding(horizontal = 32.dp, vertical = 64.dp),
-            contentAlignment = Alignment.TopCenter,
-          ) {
-            Text(
-              text = stringResource(StringsR.string.search_no_results, viewState.searchQuery),
-              style = MaterialTheme.typography.bodyLarge,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              textAlign = TextAlign.Center,
-            )
-          }
-        } else if (viewState.selectedTab == OverviewTab.Books && viewState.showAddBookHint && !hasBooks) {
-          Column(
-            modifier = Modifier.fillMaxSize().padding(listContentPadding).padding(horizontal = 24.dp),
+              .verticalScroll(rememberScrollState())
+              .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
           ) {
-            Text(
-              text = stringResource(StringsR.string.library_empty_add_first_book),
-              style = MaterialTheme.typography.bodyLarge,
-              textAlign = TextAlign.Center,
-            )
-            Button(onClick = onAddAudiobook) {
-              Text(stringResource(StringsR.string.library_empty_add_audiobook))
+            if (noResults) {
+              val focusManager = LocalFocusManager.current
+              GlassFeatureIcon(AudireIcons.Search)
+              Text(
+                text = stringResource(StringsR.string.search_no_results, viewState.searchQuery),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+              )
+              TextButton(
+                onClick = {
+                  onSearchQueryChange("")
+                  focusManager.clearFocus()
+                },
+              ) {
+                Text(stringResource(StringsR.string.library_search_clear))
+              }
+            } else {
+              SetupHeading(
+                icon = AudireIcons.LibraryBooks,
+                title = stringResource(StringsR.string.library_empty_title),
+                description = stringResource(StringsR.string.library_empty_add_first_book),
+              )
+              GlassActionButton(onClick = onAddAudiobook) {
+                Text(stringResource(StringsR.string.library_empty_add_audiobook))
+              }
             }
           }
         } else if (viewState.selectedTab == OverviewTab.Queue) {

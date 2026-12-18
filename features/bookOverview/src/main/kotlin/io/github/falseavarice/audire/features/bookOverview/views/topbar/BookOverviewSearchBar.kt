@@ -10,9 +10,16 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.falseavarice.audire.core.strings.R
@@ -26,43 +33,51 @@ internal fun ColumnScope.BookOverviewSearchBar(
   onQueryChange: (String) -> Unit,
   onBookFolderClick: () -> Unit,
   onSettingsClick: () -> Unit,
-  showAddBookHint: Boolean,
+  onAddAudiobook: (() -> Unit)?,
   showFolderPickerIcon: Boolean,
   showGridColumnsIcon: Boolean = false,
   gridColumnCount: Int = 2,
   onGridColumnCountChange: (Int) -> Unit = {},
   horizontalPadding: Dp = 16.dp,
 ) {
+  val focusManager = LocalFocusManager.current
+  var focused by remember { mutableStateOf(false) }
   GlassSearchBar(
     inputField = {
       SearchBarDefaults.InputField(
+        modifier = Modifier.onFocusChanged { focused = it.hasFocus },
         query = query,
         onQueryChange = onQueryChange,
-        onSearch = {},
+        onSearch = { focusManager.clearFocus() },
         expanded = false,
         onExpandedChange = {},
         placeholder = {
-          Text(stringResource(R.string.library_search_hint))
+          Text(stringResource(R.string.library_search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         leadingIcon = {
           Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             Icon(
               imageVector = AudireIcons.Search,
-              contentDescription = stringResource(id = R.string.library_search_hint),
+              contentDescription = null,
             )
           }
         },
         trailingIcon = {
-          if (query.isNotEmpty()) {
-            IconButton(onClick = { onQueryChange("") }) {
+          if (focused || query.isNotEmpty()) {
+            IconButton(
+              onClick = {
+                onQueryChange("")
+                focusManager.clearFocus()
+              },
+            ) {
               Icon(
                 imageVector = AudireIcons.Close,
-                contentDescription = stringResource(id = R.string.common_action_close),
+                contentDescription = stringResource(if (query.isEmpty()) R.string.common_action_close else R.string.library_search_clear),
               )
             }
           } else {
             TopBarTrailingIcon(
-              showAddBookHint = showAddBookHint,
+              onAddAudiobook = onAddAudiobook,
               showFolderPickerIcon = showFolderPickerIcon,
               showGridColumnsIcon = showGridColumnsIcon,
               gridColumnCount = gridColumnCount,

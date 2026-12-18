@@ -16,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -80,34 +82,18 @@ internal fun BookPlayContent(
     }
   }
 
+  // Only the cover owns this gesture. The controls can scroll or scrub independently.
+  val openQueue by rememberUpdatedState(onQueueClick)
   val swipeUpModifier = if (!viewState.isLocked && viewState.playerButtonVisibility.showQueue) {
-    Modifier.pointerInput(onQueueClick) {
-      var totalDrag = 0f
-      var triggered = false
+    Modifier.pointerInput(Unit) {
+      var distance = 0f
       detectVerticalDragGestures(
-        onDragStart = {
-          totalDrag = 0f
-          triggered = false
-        },
-        onDragEnd = {
-          if (!triggered && totalDrag < -40.dp.toPx()) {
-            onQueueClick()
-          }
-          totalDrag = 0f
-          triggered = false
-        },
-        onDragCancel = {
-          totalDrag = 0f
-          triggered = false
-        },
-        onVerticalDrag = { change, dragAmount ->
+        onDragStart = { distance = 0f },
+        onVerticalDrag = { change, delta ->
           change.consume()
-          totalDrag += dragAmount
-          if (!triggered && totalDrag < -50.dp.toPx()) {
-            triggered = true
-            onQueueClick()
-          }
+          distance += delta
         },
+        onDragEnd = { if (distance < -40.dp.toPx()) openQueue() },
       )
     }
   } else {
@@ -118,8 +104,7 @@ internal fun BookPlayContent(
     Row(
       modifier = Modifier
         .fillMaxSize()
-        .padding(contentPadding)
-        .then(swipeUpModifier),
+        .padding(contentPadding),
     ) {
       CoverRow(
         bookId = bookId,
@@ -129,6 +114,7 @@ internal fun BookPlayContent(
         modifier = Modifier
           .fillMaxHeight()
           .weight(1F)
+          .then(swipeUpModifier)
           .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
       )
       Box(
@@ -145,7 +131,6 @@ internal fun BookPlayContent(
     Column(
       modifier = Modifier
         .fillMaxSize()
-        .then(swipeUpModifier)
         .padding(top = contentPadding.calculateTopPadding())
         .navigationBarsPadding(),
     ) {
@@ -157,10 +142,15 @@ internal fun BookPlayContent(
         modifier = Modifier
           .fillMaxWidth()
           .weight(1F)
+          .then(swipeUpModifier)
           .padding(horizontal = 16.dp, vertical = 8.dp),
       )
 
-      Box(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
+      Box(
+        modifier = Modifier
+          .padding(start = 12.dp, end = 12.dp, bottom = 10.dp)
+          .verticalScroll(rememberScrollState()),
+      ) {
         controls()
       }
     }

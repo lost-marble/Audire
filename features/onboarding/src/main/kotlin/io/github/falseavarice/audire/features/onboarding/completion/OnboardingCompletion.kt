@@ -1,23 +1,12 @@
 ﻿package io.github.falseavarice.audire.features.onboarding.completion
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesTo
@@ -26,9 +15,9 @@ import dev.zacsweers.metro.Provides
 import io.github.falseavarice.audire.core.common.rootGraphAs
 import io.github.falseavarice.audire.core.ui.AudireTheme
 import io.github.falseavarice.audire.core.ui.GlassActionButton
-import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
-import io.github.falseavarice.audire.core.ui.GlassScaffold
-import io.github.falseavarice.audire.core.ui.GlassTopBar
+import io.github.falseavarice.audire.core.ui.SetupHeading
+import io.github.falseavarice.audire.core.ui.SetupPage
+import io.github.falseavarice.audire.core.ui.SetupStep
 import io.github.falseavarice.audire.core.ui.icons.AudireIcons
 import io.github.falseavarice.audire.navigation.Destination
 import io.github.falseavarice.audire.navigation.NavEntryProvider
@@ -69,63 +58,22 @@ private fun OnboardingCompletion(
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  GlassScaffold(
+  SetupPage(
     modifier = modifier,
-    topBar = {
-      GlassTopBar(
-        title = { },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(
-              imageVector = AudireIcons.ArrowBack,
-              contentDescription = stringResource(id = StringsR.string.common_action_close),
-            )
-          }
-        },
-      )
-    },
-    floatingActionButton = {
-      GlassActionButton(onClick = onNext) {
-        Text(text = stringResource(StringsR.string.onboarding_completion_action_start_listening))
+    step = SetupStep.Complete,
+    onBack = onBack,
+    actions = {
+      GlassActionButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(StringsR.string.onboarding_completion_action_start_listening))
       }
     },
-    content = { contentPadding ->
-      Column(Modifier.padding(contentPadding)) {
-        if (shouldShowIcon()) {
-          GlassFeatureIcon(
-            imageVector = AudireIcons.Check,
-            modifier = Modifier
-              .weight(1F)
-              .heightIn(max = 400.dp)
-              .align(Alignment.CenterHorizontally)
-              .padding(vertical = 16.dp),
-          )
-        }
-
-        Column(Modifier.weight(2F)) {
-          Spacer(modifier = Modifier.size(16.dp))
-          Text(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            text = stringResource(StringsR.string.onboarding_completion_title),
-            style = MaterialTheme.typography.displayMedium,
-          )
-          Spacer(modifier = Modifier.size(4.dp))
-          Text(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            text = stringResource(StringsR.string.onboarding_completion_subtitle),
-            style = MaterialTheme.typography.bodyLarge,
-          )
-        }
-      }
-    },
-  )
-}
-
-@Composable
-private fun shouldShowIcon(): Boolean {
-  val localWindowInfo = LocalWindowInfo.current
-  val thresholdPx = with(LocalDensity.current) { 500.dp.toPx() }
-  return localWindowInfo.containerSize.height > thresholdPx
+  ) {
+    SetupHeading(
+      icon = AudireIcons.Check,
+      title = stringResource(StringsR.string.onboarding_completion_title),
+      description = stringResource(StringsR.string.onboarding_completion_subtitle),
+    )
+  }
 }
 
 @Composable

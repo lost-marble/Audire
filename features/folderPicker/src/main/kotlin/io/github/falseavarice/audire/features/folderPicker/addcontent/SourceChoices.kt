@@ -5,10 +5,9 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,13 +18,13 @@ import io.github.falseavarice.audire.core.ui.icons.AudireIcons
 import io.github.falseavarice.audire.features.folderPicker.folderPicker.FileTypeSelection
 
 @Composable
-internal fun SelectFolderButtonRow(
+internal fun SourceChoices(
   onAdd: (FileTypeSelection, Uri) -> Unit,
   onPickerUnavailable: () -> Unit,
 ) {
-  Row(
-    Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.Center,
+  Column(
+    Modifier.fillMaxWidth().padding(top = 8.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     val openDocumentLauncher = rememberLauncherForActivityResult(
       ActivityResultContracts.OpenDocument(),
@@ -44,6 +43,7 @@ internal fun SelectFolderButtonRow(
     SelectFolderButton(
       icon = AudireIcons.Folder,
       text = stringResource(id = R.string.folder_add_type_folder),
+      description = stringResource(R.string.folder_add_folder_hint),
       onClick = {
         try {
           documentTreeLauncher.launch(null)
@@ -53,10 +53,10 @@ internal fun SelectFolderButtonRow(
         }
       },
     )
-    Spacer(modifier = Modifier.size(8.dp))
     SelectFolderButton(
       icon = AudireIcons.AudioFile,
       text = stringResource(id = R.string.folder_add_type_file),
+      description = stringResource(R.string.folder_add_file_hint),
       onClick = {
         try {
           openDocumentLauncher.launch(arrayOf("audio/*", "application/octet-stream", "video/mp4", "video/webm", "video/x-matroska"))

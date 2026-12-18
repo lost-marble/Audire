@@ -1,24 +1,15 @@
 package io.github.falseavarice.audire.features.onboarding.batteryOptimization
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -27,10 +18,10 @@ import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -39,10 +30,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.falseavarice.audire.core.common.rootGraphAs
 import io.github.falseavarice.audire.core.ui.AudireTheme
 import io.github.falseavarice.audire.core.ui.GlassActionButton
-import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
-import io.github.falseavarice.audire.core.ui.GlassScaffold
-import io.github.falseavarice.audire.core.ui.GlassTopBar
-import io.github.falseavarice.audire.core.ui.icons.AudireIcons
+import io.github.falseavarice.audire.core.ui.GlassCard
+import io.github.falseavarice.audire.core.ui.SetupHeading
+import io.github.falseavarice.audire.core.ui.SetupPage
+import io.github.falseavarice.audire.core.ui.SetupStep
 import io.github.falseavarice.audire.features.onboarding.R
 import io.github.falseavarice.audire.core.strings.R as StringsR
 
@@ -90,151 +81,64 @@ internal fun OnboardingBatteryOptimization(
   onBack: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  GlassScaffold(
+  SetupPage(
     modifier = modifier,
-    topBar = {
-      GlassTopBar(
-        title = { },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(
-              imageVector = AudireIcons.ArrowBack,
-              contentDescription = stringResource(id = StringsR.string.common_action_close),
-            )
-          }
-        },
-      )
+    step = SetupStep.Playback,
+    onBack = onBack,
+    actions = {
+      GlassActionButton(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = if (isIgnoringBatteryOptimizations) onNext else onRequestPermission,
+      ) {
+        val label = if (isIgnoringBatteryOptimizations) {
+          StringsR.string.onboarding_action_next
+        } else {
+          StringsR.string.onboarding_battery_optimization_action_grant
+        }
+        Text(stringResource(label), textAlign = TextAlign.Center)
+      }
+      if (!isIgnoringBatteryOptimizations) {
+        TextButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
+          Text(stringResource(StringsR.string.onboarding_battery_optimization_action_skip))
+        }
+      }
     },
-    bottomBar = {
-      Box(
+  ) {
+    SetupHeading(
+      icon = ImageVector.vectorResource(R.drawable.ic_background_playback),
+      title = stringResource(StringsR.string.onboarding_battery_optimization_title),
+      description = stringResource(
+        if (isIgnoringBatteryOptimizations) {
+          StringsR.string.onboarding_battery_optimization_status_already_unrestricted
+        } else {
+          StringsR.string.onboarding_battery_optimization_subtitle
+        },
+      ),
+    )
+    GlassCard(modifier = Modifier.padding(top = 8.dp)) {
+      Row(
         modifier = Modifier
           .fillMaxWidth()
-          .navigationBarsPadding()
-          .padding(horizontal = 24.dp, vertical = 16.dp),
-        contentAlignment = if (isIgnoringBatteryOptimizations) Alignment.CenterEnd else Alignment.Center,
+          .toggleable(value = onlineCoverEnabled, role = Role.Switch, onValueChange = onOnlineCoverEnabledChange)
+          .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
       ) {
-        if (isIgnoringBatteryOptimizations) {
-          GlassActionButton(onClick = onNext) {
-            Text(text = stringResource(StringsR.string.onboarding_action_next))
-          }
-        } else {
-          Column(
-            modifier = Modifier.sizeIn(maxWidth = 360.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-          ) {
-            GlassActionButton(
-              modifier = Modifier.fillMaxWidth(),
-              onClick = onRequestPermission,
-            ) {
-              Text(text = stringResource(StringsR.string.onboarding_battery_optimization_action_grant))
-            }
-
-            OutlinedButton(
-              modifier = Modifier.fillMaxWidth(),
-              onClick = onNext,
-            ) {
-              Text(text = stringResource(StringsR.string.onboarding_battery_optimization_action_skip))
-            }
-          }
-        }
-      }
-    },
-    content = { contentPadding ->
-      Column(
-        modifier = Modifier
-          .padding(contentPadding)
-          .fillMaxSize()
-          .verticalScroll(rememberScrollState()),
-      ) {
-        if (shouldShowIcon()) {
-          GlassFeatureIcon(
-            imageVector = ImageVector.vectorResource(R.drawable.ic_background_playback),
-            modifier = Modifier
-              .align(Alignment.CenterHorizontally)
-              .padding(top = 16.dp, bottom = 24.dp),
-          )
-        }
-
-        Column(Modifier.padding(bottom = 16.dp)) {
-          Spacer(modifier = Modifier.size(16.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
           Text(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            text = stringResource(StringsR.string.onboarding_battery_optimization_title),
-            style = MaterialTheme.typography.displayMedium,
+            text = stringResource(StringsR.string.onboarding_online_cover_title),
+            style = MaterialTheme.typography.titleMedium,
           )
-          Spacer(modifier = Modifier.size(8.dp))
           Text(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            text = stringResource(StringsR.string.onboarding_battery_optimization_subtitle),
-            style = MaterialTheme.typography.bodyLarge,
+            text = stringResource(StringsR.string.onboarding_online_cover_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
-          if (isIgnoringBatteryOptimizations) {
-            Spacer(modifier = Modifier.size(16.dp))
-            Row(
-              modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .fillMaxWidth(),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              Icon(
-                imageVector = AudireIcons.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-              )
-              Text(
-                text = stringResource(StringsR.string.onboarding_battery_optimization_status_already_unrestricted),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-              )
-            }
-          }
-
-          Spacer(modifier = Modifier.size(24.dp))
-
-          Row(
-            modifier = Modifier
-              .padding(horizontal = 24.dp)
-              .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-          ) {
-            Icon(
-              imageVector = AudireIcons.Language,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(28.dp),
-            )
-            Column(
-              modifier = Modifier.weight(1F),
-            ) {
-              Text(
-                text = stringResource(StringsR.string.onboarding_online_cover_title),
-                style = MaterialTheme.typography.titleMedium,
-              )
-              Spacer(modifier = Modifier.size(4.dp))
-              Text(
-                text = stringResource(StringsR.string.onboarding_online_cover_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-            Switch(
-              checked = onlineCoverEnabled,
-              onCheckedChange = onOnlineCoverEnabledChange,
-            )
-          }
         }
+        Switch(checked = onlineCoverEnabled, onCheckedChange = null)
       }
-    },
-  )
-}
-
-@Composable
-private fun shouldShowIcon(): Boolean {
-  val localWindowInfo = LocalWindowInfo.current
-  val thresholdPx = with(LocalDensity.current) { 440.dp.toPx() }
-  return localWindowInfo.containerSize.height > thresholdPx
+    }
+  }
 }
 
 @Composable

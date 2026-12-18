@@ -1,33 +1,31 @@
 ﻿package io.github.falseavarice.audire.features.folderPicker.selectType
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.documentfile.provider.DocumentFile
@@ -37,8 +35,9 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import io.github.falseavarice.audire.core.common.rootGraphAs
-import io.github.falseavarice.audire.core.ui.GlassScaffold
-import io.github.falseavarice.audire.core.ui.icons.AudireIcons
+import io.github.falseavarice.audire.core.ui.GlassActionButton
+import io.github.falseavarice.audire.core.ui.SetupNavigation
+import io.github.falseavarice.audire.core.ui.SetupStep
 import io.github.falseavarice.audire.navigation.Destination
 import io.github.falseavarice.audire.navigation.NavEntryProvider
 import io.github.falseavarice.audire.navigation.Origin
@@ -95,122 +94,69 @@ private fun SelectFolderType(
   onAddClick: () -> Unit,
   onBackClick: () -> Unit,
 ) {
-  val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-  GlassScaffold(
-    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-    floatingActionButton = {
-      AddingFab(addButtonVisible = viewState.addButtonVisible, onAddClick = onAddClick)
-    },
-    topBar = {
-      AppBar(scrollBehavior, onBackClick)
-    },
-  ) { contentPadding ->
-    Content(
-      origin = origin,
-      contentPadding = contentPadding,
-      onFolderModeSelect = onFolderModeSelect,
-      onBackClick = onBackClick,
-      viewState = viewState,
-    )
-  }
-}
-
-@Composable
-private fun Content(
-  origin: Origin,
-  contentPadding: PaddingValues,
-  viewState: SelectFolderTypeViewState,
-  onFolderModeSelect: (FolderMode) -> Unit,
-  onBackClick: () -> Unit,
-) {
-  LazyVerticalGrid(
-    columns = GridCells.Adaptive(150.dp),
-    contentPadding = contentPadding,
-    modifier = Modifier.fillMaxSize(),
+  Column(
+    modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+    horizontalAlignment = Alignment.CenterHorizontally,
   ) {
-    item(
-      key = "header",
-      span = { GridItemSpan(maxLineSpan) },
+    SetupNavigation(
+      onBack = onBackClick,
+      step = if (origin == Origin.Onboarding) SetupStep.Library else null,
+      modifier = Modifier.widthIn(max = 640.dp),
+    )
+    LazyColumn(
+      modifier = Modifier.weight(1f).widthIn(max = 640.dp).fillMaxWidth(),
+      contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      FolderModeSelectionCard(
-        onFolderModeSelect = onFolderModeSelect,
-        selectedFolderMode = viewState.selectedFolderMode,
-      )
-    }
-    item(
-      key = "folderStructureExplanation",
-      span = { GridItemSpan(maxLineSpan) },
-    ) {
-      Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+      item {
         Text(
-          modifier = Modifier.padding(top = 24.dp),
-          text = stringResource(id = StringsR.string.folder_type_book_example_header),
-          style = MaterialTheme.typography.headlineSmall,
+          text = stringResource(StringsR.string.folder_type_title),
+          style = MaterialTheme.typography.headlineMedium,
+          modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
         )
       }
-    }
-    if (viewState.loading) {
-      item(
-        key = "loading",
-        span = { GridItemSpan(maxLineSpan) },
-      ) {
-        Box(Modifier.padding(top = 24.dp)) {
-          CircularProgressIndicator(
-            Modifier
-              .size(48.dp)
-              .align(Alignment.Center),
-          )
-        }
+      item {
+        FolderModeSelectionCard(
+          onFolderModeSelect = onFolderModeSelect,
+          selectedFolderMode = viewState.selectedFolderMode,
+        )
       }
-    } else {
-      if (viewState.noBooksDetected) {
-        item(
-          key = "noBooksDetected",
-          span = { GridItemSpan(maxLineSpan) },
-        ) {
-          Column(Modifier.padding(16.dp)) {
-            Text(text = stringResource(id = StringsR.string.folder_type_book_example_empty))
+      when {
+        viewState.loading -> item {
+          Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(Modifier.size(32.dp))
+          }
+        }
+        viewState.noBooksDetected -> item {
+          Column(Modifier.padding(vertical = 12.dp)) {
+            Text(stringResource(StringsR.string.folder_type_book_example_empty))
             TextButton(onClick = onBackClick) {
               Text(stringResource(StringsR.string.folder_import_choose_folder))
             }
           }
         }
-      } else {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-          Spacer(modifier = Modifier.size(16.dp))
+        else -> {
+          item {
+            Text(
+              text = stringResource(StringsR.string.folder_type_book_example_header),
+              style = MaterialTheme.typography.titleMedium,
+              modifier = Modifier.padding(top = 12.dp).semantics { heading() },
+            )
+          }
+          items(viewState.books) { book -> FolderModeBook(book) }
         }
-        items(viewState.books) { book ->
-          FolderModeBook(
-            modifier = Modifier.padding(top = 8.dp, bottom = 8.dp, end = 8.dp, start = 8.dp),
-            book = book,
-            origin = origin,
-          )
-        }
-        item { Spacer(modifier = Modifier.size(24.dp)) }
+      }
+    }
+    if (viewState.addButtonVisible) {
+      val count = viewState.books.size
+      GlassActionButton(
+        modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+        onClick = onAddClick,
+      ) {
+        Text(pluralStringResource(StringsR.plurals.folder_type_add_books, count, count))
       }
     }
   }
-}
-
-@Composable
-private fun AppBar(
-  scrollBehavior: TopAppBarScrollBehavior,
-  onBackClick: () -> Unit,
-) {
-  MediumTopAppBar(
-    scrollBehavior = scrollBehavior,
-    navigationIcon = {
-      IconButton(onClick = onBackClick) {
-        Icon(
-          imageVector = AudireIcons.Close,
-          contentDescription = stringResource(id = StringsR.string.common_action_close),
-        )
-      }
-    },
-    title = {
-      Text(text = stringResource(id = StringsR.string.folder_type_title))
-    },
-  )
 }
 
 @Preview

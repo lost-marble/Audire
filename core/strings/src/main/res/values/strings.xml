@@ -86,6 +86,7 @@
     <string name="bookmark.title">Bookmark</string>
     <!-- Generic add action and content description. -->
     <string name="common.action.add">Add</string>
+    <string name="common.action.back">Back</string>
     <!-- Generic content description for closing the current screen or dialog. -->
     <string name="common.action.close">Close</string>
     <!-- Generic delete action and content description. -->
@@ -129,21 +130,26 @@
         <item quantity="other">%d seconds</item>
     </plurals>
     <!-- Title for the folder picker during normal app use. -->
-    <string name="folder.add.title.default">Add your Audiobook(s)</string>
+    <string name="folder.add.title.default">Add an audiobook</string>
     <!-- Title for the folder picker when adding the first audiobook during onboarding. -->
-    <string name="folder.add.title.onboarding">Add Your First Audiobook</string>
+    <string name="folder.add.title.onboarding">Add your first book</string>
     <!-- Button label for adding a single audio file as a book. -->
-    <string name="folder.add.type.file">File</string>
+    <string name="folder.add.type.file">Audio file</string>
     <!-- Button label for adding a folder of audiobooks. -->
     <string name="folder.add.type.folder">Folder</string>
+    <string name="folder.add.folder_hint">One book in chapters or a whole library</string>
+    <string name="folder.add.file_hint">One audiobook in a single file</string>
+    <string name="folder.mode.root.description">Each subfolder contains a book.</string>
+    <string name="folder.mode.single.description">All audio files are chapters of one book.</string>
+    <string name="folder.mode.author.description">Each author has a folder with a subfolder for each book.</string>
     <!-- Subtitle asking whether the user wants to add a file or folder. -->
-    <string name="folder.add.type.subtitle">Would you like to add a single file as a book or a folder?</string>
+    <string name="folder.add.type.subtitle">Choose where your audiobooks are stored.</string>
     <!-- Title for folder mode where subfolders are authors and nested folders are books. -->
-    <string name="folder.mode.author.title">Author-Book Mode: Subfolders are authors, sub-subfolders are books.</string>
+    <string name="folder.mode.author.title">Grouped by author</string>
     <!-- Title for folder mode where top-level subfolders are books. -->
-    <string name="folder.mode.root.title">Top-Level Book Mode: Subfolders are books</string>
+    <string name="folder.mode.root.title">Library folder</string>
     <!-- Title for folder mode where the selected folder is one book. -->
-    <string name="folder.mode.single.title">Single Book Mode: One folder equals one book.</string>
+    <string name="folder.mode.single.title">Single book</string>
     <!-- Empty-state message when no books are detected from selected files. -->
     <string name="folder.type.book_example.empty">No supported audio files found for this layout. Try a different layout or choose another folder.</string>
     <string name="folder.import.choose_folder">Choose another folder</string>
@@ -154,14 +160,18 @@
     <string name="folder.import.back_to_selection">Back to selection</string>
     <string name="folder.import.picker_unavailable">The Android file picker is unavailable.</string>
     <!-- Header above the preview of books detected from a folder structure. -->
-    <string name="folder.type.book_example.header">This would lead to the following books being detected</string>
+    <string name="folder.type.book_example.header">Books found</string>
+    <plurals name="folder.type.add_books">
+        <item quantity="one">Add %1$d book</item>
+        <item quantity="other">Add %1$d books</item>
+    </plurals>
     <!-- Pluralized file count shown in folder structure previews. -->
     <plurals name="folder.type.file_count">
         <item quantity="one">%d audio file</item>
         <item quantity="other">%d audio files</item>
     </plurals>
     <!-- Title for choosing how audiobook files are structured. -->
-    <string name="folder.type.title">How are your files structured?</string>
+    <string name="folder.type.title">Folder layout</string>
     <!-- Badge text shown on newly added audiobooks that have not been started yet. -->
     <string name="book.badge.new">NEW</string>
     <!-- Library category header for overview of books. -->
@@ -172,8 +182,11 @@
     <!-- Library category header for books currently being listened to. -->
     <string name="library.category.current.title">Current</string>
     <!-- Library category header for books not started yet. -->
-    <string name="library.category.not_started.title">Not started Yet</string>
+    <string name="library.category.not_started.title">Not started yet</string>
     <!-- Library empty-state prompt shown before the first audiobook is added. -->
+    <string name="library.empty.title">Your library is empty</string>
+    <string name="library.search.clear">Clear search</string>
+    <string name="library.browse">Browse library</string>
     <string name="library.empty.add_first_book">Add an audiobook file or folder to start listening.</string>
     <string name="library.empty.add_audiobook">Add audiobook</string>
     <!-- Title for screens and rows that manage audiobook folders. -->
@@ -187,7 +200,7 @@
     <!-- Body for the one-time dialog shown from the old audiobook folders shortcut. -->
     <string name="library.folders.moved.dialog.message">You can now manage audiobook folders in Preferences.</string>
     <!-- Hint text for searching books in the library. -->
-    <string name="library.search.hint">What are you looking for?</string>
+    <string name="library.search.hint">Search audiobooks</string>
     <!-- Message shown in library overview when search query yields no books. -->
     <string name="search.no_results">No audiobooks found for \"%s\"</string>
     <!-- Button label for granting the storage permission workaround. -->
@@ -215,34 +228,34 @@
     <string name="onboarding.analytics_consent.description">Allow us to collect anonymous usage data to help improve the app. You can change this later in settings.</string>
     <!-- Title for analytics consent during onboarding. -->
     <string name="onboarding.analytics_consent.title">Help improve Audire</string>
-    <!-- Button label for leaving onboarding and starting playback. -->
-    <string name="onboarding.completion.action.start_listening">Start Listening</string>
+    <!-- Button label for opening the library after onboarding. -->
+    <string name="onboarding.completion.action.start_listening">Open library</string>
     <!-- Subtitle on the onboarding completion screen. -->
-    <string name="onboarding.completion.subtitle">Your first audiobook is ready to play. Enjoy your journey with Audire!</string>
+    <string name="onboarding.completion.subtitle">Choose a book from your library to start listening.</string>
     <!-- Title on the onboarding completion screen. -->
-    <string name="onboarding.completion.title">You\'re All Set!</string>
+    <string name="onboarding.completion.title">Ready to listen</string>
     <!-- Subtitle explaining file and folder choices in onboarding. -->
     <string name="onboarding.explanation.subtitle">With Audire, you can add books as individual files or organize them in folders. You choose!</string>
     <!-- Title on the onboarding explanation screen. -->
-    <string name="onboarding.explanation.title">Your Library, Your Way</string>
+    <string name="onboarding.explanation.title">Your library</string>
     <!-- Title on the onboarding permissions and features screen. -->
-    <string name="onboarding.battery_optimization.title">Permissions &amp; Features</string>
+    <string name="onboarding.battery_optimization.title">Background playback</string>
     <!-- Subtitle explaining battery optimization in onboarding. -->
-    <string name="onboarding.battery_optimization.subtitle">To ensure your audiobooks keep playing smoothly without interruptions when your screen is off or in the background, please allow unrestricted background activity.</string>
+    <string name="onboarding.battery_optimization.subtitle">Allow unrestricted battery use so Android can keep your book playing when the screen is off.</string>
     <!-- Action button to request ignoring battery optimization. -->
-    <string name="onboarding.battery_optimization.action.grant">Allow Background Playback</string>
+    <string name="onboarding.battery_optimization.action.grant">Allow background playback</string>
     <!-- Status text when battery optimization is already unrestricted. -->
-    <string name="onboarding.battery_optimization.status.already_unrestricted">Unrestricted background playback enabled</string>
+    <string name="onboarding.battery_optimization.status.already_unrestricted">Background playback is enabled. You can keep listening with the screen off.</string>
     <!-- Button label to skip battery optimization. -->
-    <string name="onboarding.battery_optimization.action.skip">Later</string>
+    <string name="onboarding.battery_optimization.action.skip">Not now</string>
     <!-- Title for online cover search option. -->
-    <string name="onboarding.online_cover.title">Online Cover Search</string>
+    <string name="onboarding.online_cover.title">Find missing covers</string>
     <!-- Subtitle for online cover search option. -->
-    <string name="onboarding.online_cover.subtitle">Search and download missing book covers via OpenLibrary. Requires an internet connection.</string>
+    <string name="onboarding.online_cover.subtitle">Look up book covers online using Open Library.</string>
     <!-- Subtitle on the onboarding welcome screen. -->
-    <string name="onboarding.welcome.subtitle">Your personal pocket audiobook player. Let\'s get you set up.</string>
+    <string name="onboarding.welcome.subtitle">Listen to audiobooks on your device, even when you’re offline. Audire remembers where you left off.</string>
     <!-- Title on the onboarding welcome screen. -->
-    <string name="onboarding.welcome.title">Welcome to Audire!</string>
+    <string name="onboarding.welcome.title">Welcome to Audire</string>
     <!-- Label for the playback action that skips forward. -->
     <string name="playback.action.fast_forward">Fast forward</string>
     <!-- Content description for a playback button that pauses audio. -->
@@ -362,7 +375,7 @@
     <string name="queue_added_snackbar_one">1 audiobook added to queue</string>
     <string name="queue_added_snackbar_many">%1$d audiobooks added to queue</string>
     <string name="queue_empty">Queue is empty</string>
-    <string name="queue_empty_hint">Long press audiobooks in the overview to add them to the queue</string>
+    <string name="queue_empty_hint">Touch and hold a book in your library, then choose Add to queue.</string>
     <string name="queue_now_playing">Now playing</string>
     <string name="queue_next">Up next</string>
     <string name="queue_action_clear">Clear queue</string>

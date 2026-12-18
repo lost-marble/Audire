@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import io.github.falseavarice.audire.core.ui.AudireTheme
 import io.github.falseavarice.audire.features.bookOverview.overview.BookOverviewLayoutMode
 import io.github.falseavarice.audire.features.bookOverview.overview.BookOverviewViewState
+import io.github.falseavarice.audire.features.bookOverview.overview.OverviewTab
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
@@ -23,6 +24,7 @@ import kotlin.time.Duration.Companion.seconds
 internal fun BookOverviewTopBar(
   viewState: BookOverviewViewState,
   onBookFolderClick: () -> Unit,
+  onAddAudiobook: () -> Unit,
   onSettingsClick: () -> Unit,
   onQueryChange: (String) -> Unit,
   modifier: Modifier = Modifier,
@@ -38,9 +40,12 @@ internal fun BookOverviewTopBar(
       onQueryChange = onQueryChange,
       onBookFolderClick = onBookFolderClick,
       onSettingsClick = onSettingsClick,
-      showAddBookHint = viewState.showAddBookHint,
+      onAddAudiobook = onAddAudiobook.takeIf {
+        viewState.selectedTab == OverviewTab.Books && !viewState.showAddBookHint && !viewState.inSelectionMode
+      },
       showFolderPickerIcon = viewState.showFolderPickerIcon,
-      showGridColumnsIcon = viewState.layoutMode == BookOverviewLayoutMode.Grid,
+      showGridColumnsIcon = viewState.layoutMode == BookOverviewLayoutMode.Grid &&
+        viewState.selectedTab == OverviewTab.Books && !viewState.showAddBookHint,
       gridColumnCount = viewState.gridColumnCount,
       onGridColumnCountChange = onGridColumnCountChange,
       horizontalPadding = 12.dp,
@@ -80,6 +85,7 @@ private fun BookOverviewTopBarPreview() {
         dialog = null,
       ),
       onBookFolderClick = {},
+      onAddAudiobook = {},
       onSettingsClick = {},
       onQueryChange = {},
     )

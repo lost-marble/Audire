@@ -1,37 +1,24 @@
 ﻿package io.github.falseavarice.audire.features.onboarding.explanation
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.retain.retain
-import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
-import androidx.compose.ui.unit.dp
 import io.github.falseavarice.audire.core.common.rootGraphAs
 import io.github.falseavarice.audire.core.ui.AudireTheme
 import io.github.falseavarice.audire.core.ui.GlassActionButton
-import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
-import io.github.falseavarice.audire.core.ui.GlassScaffold
-import io.github.falseavarice.audire.core.ui.GlassTopBar
+import io.github.falseavarice.audire.core.ui.SetupHeading
+import io.github.falseavarice.audire.core.ui.SetupPage
+import io.github.falseavarice.audire.core.ui.SetupStep
 import io.github.falseavarice.audire.core.ui.icons.AudireIcons
 import io.github.falseavarice.audire.core.strings.R as StringsR
 
@@ -60,113 +47,45 @@ fun OnboardingExplanation(
   onPrivacyPolicyClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  GlassScaffold(
+  SetupPage(
     modifier = modifier,
-    topBar = {
-      GlassTopBar(
-        title = { },
-        navigationIcon = {
-          IconButton(onClick = onClose) {
-            Icon(
-              imageVector = AudireIcons.ArrowBack,
-              contentDescription = stringResource(id = StringsR.string.common_action_close),
-            )
-          }
-        },
-      )
-    },
-    floatingActionButtonPosition = if (viewState.askForAnalytics) FabPosition.Center else FabPosition.End,
-    floatingActionButton = {
+    step = SetupStep.Library,
+    onBack = onClose,
+    actions = {
       if (viewState.askForAnalytics) {
-        Column(
-          modifier = Modifier
-            .sizeIn(maxWidth = 320.dp)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-          horizontalAlignment = CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          OutlinedButton(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onContinueWithoutAnalytics,
-          ) {
-            Text(stringResource(StringsR.string.onboarding_analytics_consent_action_disable))
-          }
-
-          GlassActionButton(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onContinueWithAnalytics,
-          ) {
-            Text(stringResource(StringsR.string.onboarding_analytics_consent_action_enable))
-          }
-
-          Text(
-            text = stringResource(StringsR.string.onboarding_analytics_consent_action_privacy_policy),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-              .padding(top = 4.dp)
-              .align(CenterHorizontally)
-              .clickable { onPrivacyPolicyClick() },
-          )
+        OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = onContinueWithoutAnalytics) {
+          Text(stringResource(StringsR.string.onboarding_analytics_consent_action_disable))
+        }
+        GlassActionButton(modifier = Modifier.fillMaxWidth(), onClick = onContinueWithAnalytics) {
+          Text(stringResource(StringsR.string.onboarding_analytics_consent_action_enable))
         }
       } else {
-        GlassActionButton(onClick = onContinueWithoutAnalytics) {
+        GlassActionButton(modifier = Modifier.fillMaxWidth(), onClick = onContinueWithoutAnalytics) {
           Text(stringResource(StringsR.string.onboarding_action_next))
         }
       }
     },
-    content = { contentPadding ->
-      Column(Modifier.padding(contentPadding)) {
-        if (shouldShowIcon()) {
-          GlassFeatureIcon(
-            imageVector = AudireIcons.LibraryBooks,
-            modifier = Modifier
-              .weight(1F)
-              .heightIn(max = 400.dp)
-              .align(CenterHorizontally)
-              .padding(vertical = 16.dp),
-          )
-        }
-        Column(Modifier.weight(2F)) {
-          Spacer(modifier = Modifier.size(16.dp))
-          Text(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            text = stringResource(StringsR.string.onboarding_explanation_title),
-            style = MaterialTheme.typography.displayMedium,
-          )
-          Spacer(modifier = Modifier.size(4.dp))
-          Text(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            text = stringResource(StringsR.string.onboarding_explanation_subtitle),
-            style = MaterialTheme.typography.bodyLarge,
-          )
-
-          if (viewState.askForAnalytics) {
-            Spacer(modifier = Modifier.size(32.dp))
-
-            Text(
-              modifier = Modifier.padding(horizontal = 24.dp),
-              text = stringResource(StringsR.string.onboarding_analytics_consent_title),
-              style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(modifier = Modifier.size(8.dp))
-            Text(
-              modifier = Modifier.padding(horizontal = 24.dp),
-              text = stringResource(StringsR.string.onboarding_analytics_consent_description),
-              style = MaterialTheme.typography.bodyMedium,
-            )
-          }
-        }
+  ) {
+    SetupHeading(
+      icon = AudireIcons.LibraryBooks,
+      title = stringResource(StringsR.string.onboarding_explanation_title),
+      description = stringResource(StringsR.string.onboarding_explanation_subtitle),
+    )
+    if (viewState.askForAnalytics) {
+      Text(
+        text = stringResource(StringsR.string.onboarding_analytics_consent_title),
+        style = MaterialTheme.typography.titleMedium,
+      )
+      Text(
+        text = stringResource(StringsR.string.onboarding_analytics_consent_description),
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+      )
+      TextButton(onClick = onPrivacyPolicyClick) {
+        Text(stringResource(StringsR.string.onboarding_analytics_consent_action_privacy_policy))
       }
-    },
-  )
-}
-
-@Composable
-private fun shouldShowIcon(): Boolean {
-  val localWindowInfo = LocalWindowInfo.current
-  val thresholdPx = with(LocalDensity.current) { 500.dp.toPx() }
-  return localWindowInfo.containerSize.height > thresholdPx
+    }
+  }
 }
 
 private class OnboardingExplanationPreviewParameterProvider : PreviewParameterProvider<OnboardingExplanationViewState> {

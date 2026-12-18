@@ -8,6 +8,10 @@ import io.github.falseavarice.audire.navigation.Origin
 @Inject
 class OnboardingWelcomeViewModel(private val navigator: Navigator) {
 
+  fun back() {
+    navigator.goBack()
+  }
+
   fun next() {
     navigator.goTo(Destination.AddContent(origin = Origin.Onboarding))
   }

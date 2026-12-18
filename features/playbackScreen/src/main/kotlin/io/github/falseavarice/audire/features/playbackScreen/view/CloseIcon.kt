@@ -14,7 +14,7 @@ internal fun CloseIcon(
 ) {
   PlaybackIconButton(
     imageVector = AudireIcons.ArrowBack,
-    contentDescription = stringResource(id = R.string.common_action_close),
+    contentDescription = stringResource(id = R.string.common_action_back),
     tint = tint,
     onClick = onCloseClick,
   )

@@ -3,7 +3,6 @@ package io.github.falseavarice.audire.features.bookOverview.views
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,10 +21,10 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import io.github.falseavarice.audire.core.data.BookId
+import io.github.falseavarice.audire.core.ui.GlassFeatureIcon
 import io.github.falseavarice.audire.core.ui.icons.AudireIcons
 import io.github.falseavarice.audire.features.bookOverview.overview.BookOverviewCategory
 import io.github.falseavarice.audire.features.bookOverview.overview.BookOverviewItemViewState
@@ -147,26 +147,23 @@ internal fun QueueBooksList(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
           ) {
-            Icon(
-              imageVector = AudireIcons.QueueMusic,
-              contentDescription = null,
-              modifier = Modifier.size(64.dp),
-              tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+            GlassFeatureIcon(AudireIcons.QueueMusic, Modifier.size(80.dp))
+            Spacer(Modifier.height(20.dp))
             Text(
               text = stringResource(StringsR.string.queue_empty),
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.SemiBold,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              style = MaterialTheme.typography.titleLarge,
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
               text = stringResource(StringsR.string.queue_empty_hint),
               style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.outline,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
               textAlign = TextAlign.Center,
             )
+            Spacer(Modifier.height(16.dp))
+            TextButton(onClick = { onTabSelect(OverviewTab.Books) }) {
+              Text(stringResource(StringsR.string.library_browse))
+            }
           }
         }
       }
