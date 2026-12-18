@@ -1,51 +1,39 @@
-# Voice App Startup & DI
-Lvoice/app/MainActivity;
-Lvoice/app/VoiceApp;
-Lvoice/app/di/App;
-Lvoice/app/di/AppKt;
-Lvoice/app/di/AppGraph;
-Lvoice/app/di/MetroAppGraph;
-Lvoice/app/di/AppScope;
+# Audire App Startup & DI
+Lio/github/falseavarice/audire/app/MainActivity;
+Lio/github/falseavarice/audire/app/di/App;
+Lio/github/falseavarice/audire/app/di/AppGraph;
+Lio/github/falseavarice/audire/app/di/ProductionAppGraph;
 
 # Navigation & Root UI
-Lvoice/navigation/NavigationRootKt;
-Lvoice/navigation/NavGraph;
+Lio/github/falseavarice/audire/app/navigation/NavEntryResolver;
+Lio/github/falseavarice/audire/navigation/Navigator;
 
 # Core UI & Theming
-Lvoice/core/ui/theme/ThemeKt;
-Lvoice/core/ui/theme/VoiceThemeKt;
-Lvoice/core/ui/theme/ColorKt;
-Lvoice/core/ui/theme/TypeKt;
-Lvoice/core/ui/theme/VoiceTheme;
-Lvoice/core/ui/theme/VoiceColorScheme;
-Lvoice/core/ui/theme/DarkThemeMode;
-Lvoice/core/ui/components/VoiceAppBarKt;
-Lvoice/core/ui/components/VoiceScaffoldKt;
+Lio/github/falseavarice/audire/core/ui/AudireThemeKt;
+Lio/github/falseavarice/audire/core/ui/GlassScaffoldKt;
 
 # Book Overview Screen
-Lvoice/features/bookOverview/BookOverviewScreenKt;
-Lvoice/features/bookOverview/BookOverviewViewModel;
-Lvoice/features/bookOverview/BookOverviewViewState;
+Lio/github/falseavarice/audire/features/bookOverview/views/BookOverviewKt;
+Lio/github/falseavarice/audire/features/bookOverview/overview/BookOverviewViewModel;
+Lio/github/falseavarice/audire/features/bookOverview/overview/BookOverviewViewState;
 
 # Playback Screen
-Lvoice/features/playbackScreen/BookPlayScreenKt;
-Lvoice/features/playbackScreen/BookPlayControllerKt;
-Lvoice/features/playbackScreen/BookPlayViewModel;
-Lvoice/features/playbackScreen/BookPlayViewState;
-Lvoice/features/playbackScreen/view/BookPlayViewKt;
-Lvoice/features/playbackScreen/view/BookPlayContentKt;
-Lvoice/features/playbackScreen/view/BookPlayAppBarKt;
-Lvoice/features/playbackScreen/view/CoverKt;
-Lvoice/features/playbackScreen/view/PlaybackBackgroundKt;
-Lvoice/features/playbackScreen/view/PlaybackControlsKt;
+Lio/github/falseavarice/audire/features/playbackScreen/BookPlayControllerKt;
+Lio/github/falseavarice/audire/features/playbackScreen/BookPlayViewModel;
+Lio/github/falseavarice/audire/features/playbackScreen/BookPlayViewState;
+Lio/github/falseavarice/audire/features/playbackScreen/view/BookPlayViewKt;
+Lio/github/falseavarice/audire/features/playbackScreen/view/BookPlayContentKt;
+Lio/github/falseavarice/audire/features/playbackScreen/view/BookPlayAppBarKt;
+Lio/github/falseavarice/audire/features/playbackScreen/view/CoverKt;
+Lio/github/falseavarice/audire/features/playbackScreen/view/PlaybackBackgroundKt;
+Lio/github/falseavarice/audire/features/playbackScreen/view/PlaybackRowKt;
 
 # Core Data & Persistence
-Lvoice/core/data/store/VoiceDataStoreFactory;
-Lvoice/core/data/store/VoiceDataStoreFactoryKt;
-Lvoice/core/data/store/KotlinxDataStoreSerializer;
-Lvoice/core/data/repo/internals/AppDb;
-Lvoice/core/data/repo/internals/AppDb_Impl;
-Lvoice/core/data/repo/BookRepository;
+Lio/github/falseavarice/audire/core/data/store/AudireDataStoreFactory;
+Lio/github/falseavarice/audire/core/data/store/KotlinxDataStoreSerializer;
+Lio/github/falseavarice/audire/core/data/repo/internals/AppDb;
+Lio/github/falseavarice/audire/core/data/repo/internals/AppDb_Impl;
+Lio/github/falseavarice/audire/core/data/repo/BookRepository;
 
 # AndroidX ProfileInstaller
 Landroidx/profileinstaller/ProfileInstaller;

@@ -71,7 +71,7 @@
     </activity>
 
     <service
-      android:name="io.github.falseavarice.listenn.core.playback.session.PlaybackService"
+      android:name="io.github.falseavarice.audire.core.playback.session.PlaybackService"
       android:foregroundServiceType="mediaPlayback"
       android:exported="true"
       android:enabled="true"

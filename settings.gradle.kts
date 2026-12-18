@@ -2,7 +2,7 @@
 
 import org.gradle.api.internal.FeaturePreviews
 
-rootProject.name = "Listenn"
+rootProject.name = "Audire"
 
 FeaturePreviews.Feature.entries.forEach { feature ->
   val enable = when (feature) {

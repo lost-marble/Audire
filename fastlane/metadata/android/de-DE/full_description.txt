@@ -1,4 +1,4 @@
-Listenn ist ein schlanker, anpassbarer Open-Source-Hörbuch-Player für Android.
+Audire ist ein schlanker, anpassbarer Open-Source-Hörbuch-Player für Android.
 
 Audio- & Wiedergabesteuerung
 * Integrierter Equalizer mit Sprach-Presets (Sprachklarheit, Höhen-Boost, Bass-Cut, De-Esser)

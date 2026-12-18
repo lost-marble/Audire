@@ -1,5 +1,5 @@
 plugins {
-  id("io.github.falseavarice.listenn.library")
+  id("io.github.falseavarice.audire.library")
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.metro)
   alias(libs.plugins.ksp)
@@ -7,7 +7,7 @@ plugins {
 
 ksp {
   arg("room.schemaLocation", "$projectDir/schemas")
-  allWarningsAsErrors = providers.gradleProperty("listenn.warningsAsErrors").get().toBooleanStrict()
+  allWarningsAsErrors = providers.gradleProperty("audire.warningsAsErrors").get().toBooleanStrict()
 }
 
 kotlin {

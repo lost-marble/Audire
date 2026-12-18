@@ -1,6 +1,6 @@
 ﻿plugins {
-  id("io.github.falseavarice.listenn.library")
-  id("io.github.falseavarice.listenn.compose")
+  id("io.github.falseavarice.audire.library")
+  id("io.github.falseavarice.audire.compose")
 }
 
 dependencies {

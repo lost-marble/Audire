@@ -5,7 +5,7 @@
     android:shortcutShortLabel="@string/shortcut.play_current.short_label">
     <intent
       android:action="playCurrent"
-      android:targetClass="io.github.falseavarice.listenn.app.MainActivity"
-      android:targetPackage="io.github.falseavarice.listenn" />
+      android:targetClass="io.github.falseavarice.audire.app.MainActivity"
+      android:targetPackage="io.github.falseavarice.audire" />
   </shortcut>
 </shortcuts>

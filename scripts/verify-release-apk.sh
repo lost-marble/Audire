@@ -11,7 +11,7 @@ fi
 tools_dir=${apksigner%/*}
 badging=$("$tools_dir/aapt2" dump badging "$apk")
 
-if ! grep -q "^package: name='io.github.falseavarice.listenn'" <<< "$badging"; then
+if ! grep -q "^package: name='io.github.falseavarice.audire'" <<< "$badging"; then
   echo 'Unexpected application ID.' >&2
   exit 1
 fi
@@ -28,12 +28,12 @@ if [[ ! "$version_code" =~ ^[0-9]+$ || "$version_code" -le 10007 || ! "$version"
   exit 1
 fi
 
-# Use the certificate from the previously published Listenn.apk so this build can upgrade it.
+# Verify the pinned distribution certificate before publishing.
 published_signer=22713ab368ef5f51b7fae87ced9695d9ff8c1226492a5b2487082b95e24fd9e4
 certificates=$("$apksigner" verify --print-certs "$apk")
 signer=$(sed -n 's/^Signer #[0-9]* certificate SHA-256 digest: //p' <<< "$certificates")
 if [[ "$signer" != "$published_signer" ]]; then
-  echo 'The signing certificate differs from the previous Listenn APK.' >&2
+  echo 'The signing certificate does not match the pinned distribution certificate.' >&2
   exit 1
 fi
 
